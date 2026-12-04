@@ -32,7 +32,56 @@
       --warn-bg: #FFFBEB;
       --radius: 16px;
     }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    .topbar-inner, .brand, .brand-text, .container, .card-list, .order-card, .order-body, .modal-sheet {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .brand { flex: 1; min-width: 0; overflow: hidden; }
+    .brand-text { min-width: 0; overflow: hidden; }
+    .brand-text h1, .brand-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-card { overflow-wrap: anywhere; word-break: break-word; }
+    .fab-new-order {
+      position: fixed;
+      right: 16px;
+      bottom: 80px;
+      z-index: 45;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #FDE68A;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #1E293B;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(92, 11, 27, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-new-order:active { transform: scale(0.96); }
+    @media (min-width: 768px) { .fab-new-order { bottom: 26px; right: 28px; } }
+    .menu-action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--slate);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .menu-action-btn:active { background: #F8FAFC; }
     body {
       font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
       background: var(--ivory);
@@ -377,18 +426,15 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <img src="./icon-master-192.png" alt="Logo" />
+          <img src="./icon-master-192.png" alt="Logo" style="width:38px;height:38px;flex-shrink:0;" />
           <div class="brand-text">
-            <h1>முருகேசன் ஆலோசனை மையம்</h1>
-            <span id="roleSubtitle">Owner Command Center • Zero-Leak Vault</span>
+            <h1 style="font-size:14.5px;">முருகேசன் மையம்</h1>
+            <span id="roleSubtitle" style="font-size:10.5px;">Owner Command Center</span>
           </div>
         </div>
-        <div class="top-actions">
+        <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
-          <button class="btn-sm btn-gold" onclick="openNewOrderModal()">＋ புதிய ஆர்டர்</button>
-          <button class="btn-sm btn-ghost" id="btnOpenManagers" style="display:none;" onclick="openManagersModal()" title="மேலாளர்கள்">👔 மேலாளர்கள்</button>
-          <button class="btn-sm btn-ghost" onclick="mjMasterLock.openSettingsModal()" title="ஆப் பூட்டு">🔒 பூட்டு</button>
-          <button class="btn-sm btn-ghost" onclick="mjOwnerSignOut()" title="வெளியேறு">வெளியேறு</button>
+          <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 11px;">☰ மெனு</button>
         </div>
       </div>
     </header>
@@ -501,6 +547,8 @@
         <div class="agreement-paper" id="agreementText"></div>
       </section>
     </main>
+
+    <button type="button" class="fab-new-order" onclick="openNewOrderModal()">＋ புதிய ஆர்டர்</button>
 
     <!-- MOBILE BOTTOM NAV -->
     <nav class="bottom-nav">
@@ -792,6 +840,30 @@
     </div>
   </div>
 
+  <!-- MODAL 6: QUICK CONTROL MENU (CLEAN MOBILE HEADER) -->
+  <div class="modal-backdrop" id="modalQuickMenu">
+    <div class="modal-sheet" style="max-width:440px;">
+      <div class="modal-head">
+        <h2>⚙️ கட்டுப்பாட்டு மெனு (Settings)</h2>
+        <button class="modal-close" onclick="closeModal('modalQuickMenu')">×</button>
+      </div>
+      <div class="modal-body" style="gap:10px;">
+        <button type="button" class="menu-action-btn" id="btnOpenManagers" style="display:none;" onclick="closeModal('modalQuickMenu');openManagersModal();">
+          <span>👔 மேலாளர்கள் (Staff ID &amp; Password)</span><span>→</span>
+        </button>
+        <button type="button" class="menu-action-btn" onclick="closeModal('modalQuickMenu');mjMasterLock.openSettingsModal();">
+          <span>🔒 ஆப் பாதுகாப்பு பூட்டு (PIN &amp; Fingerprint)</span><span>→</span>
+        </button>
+        <button type="button" class="menu-action-btn" onclick="closeModal('modalQuickMenu');exportOrdersCSV();">
+          <span>📥 ஆர்டர்கள் CSV பதிவிறக்கம்</span><span>→</span>
+        </button>
+        <button type="button" class="menu-action-btn" style="border-color:#FCA5A5;color:#DC2626;background:#FEF2F2;" onclick="closeModal('modalQuickMenu');mjOwnerSignOut();">
+          <span>⏻ கணக்கிலிருந்து வெளியேறு (Logout)</span><span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -895,6 +967,7 @@
     }
 
     function mjOwnerSignOut() {
+      if (!confirm('கணக்கிலிருந்து வெளியேற வேண்டுமா?')) return;
       state.unsubs.forEach(u => { try { u(); } catch(e) {} });
       state.unsubs = [];
       auth.signOut();
@@ -937,7 +1010,7 @@
           state.currentRole = 'owner';
           state.currentManagerName = 'உரிமையாளர்';
           document.getElementById('roleSubtitle').textContent = 'Owner Command Center • Zero-Leak Vault';
-          document.getElementById('btnOpenManagers').style.display = 'inline-flex';
+          document.getElementById('btnOpenManagers').style.display = 'flex';
           document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = '');
         } else {
           // Verify active Manager in desk_managers/{uid}

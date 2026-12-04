@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mj-consulting-desk-v1-7';
+const CACHE_NAME = 'mj-consulting-desk-v1-8';
 const CORE_ASSETS = [
   './',
   './index.html',

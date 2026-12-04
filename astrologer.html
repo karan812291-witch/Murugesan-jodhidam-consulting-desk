@@ -28,7 +28,11 @@
       --danger: #DC2626;
       --danger-bg: #FEF2F2;
     }
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    .topbar-inner, .brand, .container, .card, .modal-sheet { min-width: 0; max-width: 100%; }
+    .brand h1, .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+    .card { overflow-wrap: anywhere; word-break: break-word; }
     body {
       font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
       background: var(--ivory);
