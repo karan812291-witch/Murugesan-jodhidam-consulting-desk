@@ -189,7 +189,7 @@
       <button class="btn btn-emerald btn-full" id="btnLogin" onclick="astroLogin()">🔓 உள்நுழைக</button>
       <div id="loginErr" class="err-box"></div>
       <div style="text-align:center;margin-top:16px;font-size:11.5px;color:#64748B;">
-        உரிமையாளர் கட்டுப்பாட்டு மையமா? <a href="./desk-master.html" style="color:#5C0B1B;font-weight:700;">இங்கே செல்லவும் →</a>
+        முருகேசன் ஜோதிடம் — அதிகாரப்பூர்வ ஜோதிடர் குழு • உதவிக்கு: 7418609681
       </div>
     </div>
   </div>
@@ -205,7 +205,10 @@
             <span id="astroHeaderSub">முருகேசன் ஜோதிடம் குழு</span>
           </div>
         </div>
-        <button class="btn-ghost" onclick="astroLogout()">வெளியேறு</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
+          <button class="btn-ghost" onclick="astroLogout()">வெளியேறு</button>
+        </div>
       </div>
     </header>
 
@@ -260,6 +263,12 @@
 
         <div class="field">
           <label>2. பரிகாரம் &amp; ஆலோசனை (விருப்பம்)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('தினமும் காலை குலதெய்வ வழிபாடு செய்து நெய் தீபம் ஏற்றவும்.')">+ குலதெய்வ வழிபாடு</button>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('வியாழக்கிழமை தட்சிணாமூர்த்திக்கு மஞ்சள் மலர் அர்ச்சனை செய்யவும்.')">+ குரு வழிபாடு</button>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('சனிக்கிழமை எள் தீபம் ஏற்றி ஆஞ்சநேயர் / பெருமாள் வழிபாடு செய்யவும்.')">+ சனி பரிகாரம்</button>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('வெள்ளிக்கிழமை மகாலட்சுமி / அம்மன் கோவிலில் தீபம் ஏற்றி வழிபடவும்.')">+ சுக்கிரன் வழிபாடு</button>
+          </div>
           <textarea id="workRem" rows="3" oninput="checkPolicyGuard()" placeholder="எளிய பரிகாரம், கோவில் வழிபாடு அல்லது நடைமுறை ஆலோசனை..."></textarea>
         </div>
 
@@ -410,7 +419,7 @@
     }
 
     function renderWorkspace() {
-      const pending = myOrders.filter(o => ['assigned', 'in_progress'].includes(o.status));
+      const pending = myOrders.filter(o => ['assigned', 'accepted', 'in_progress'].includes(o.status));
       const review = myOrders.filter(o => o.status === 'review');
       const delivered = myOrders.filter(o => o.status === 'delivered');
       const dueAmt = delivered.filter(o => o.payoutStatus !== 'paid').reduce((s, o) => s + (Number(o.astrologerAmount) || 0), 0);
@@ -445,7 +454,7 @@
       }
 
       const list = currentView === 'active'
-        ? myOrders.filter(o => ['assigned', 'in_progress', 'review'].includes(o.status))
+        ? myOrders.filter(o => ['assigned', 'accepted', 'in_progress', 'review'].includes(o.status))
         : delivered;
 
       if (!list.length) {
@@ -454,8 +463,9 @@
       }
 
       area.innerHTML = list.map(o => {
-        const stInfo = o.status === 'assigned' ? { t: '🆕 புதிய ஆர்டர்', c: 'b-new' }
-          : o.status === 'in_progress' ? { t: '⏳ தயாராகிறது', c: 'b-prog' }
+        const stInfo = o.status === 'assigned' ? { t: '🆕 புதிய ஆர்டர் — ஏற்பு தேவை', c: 'b-new' }
+          : o.status === 'accepted' ? { t: '👍 நீங்கள் ஏற்றுக்கொண்டீர்கள்', c: 'b-done' }
+          : o.status === 'in_progress' ? { t: '⏳ வரைவு சேமிக்கப்பட்டது', c: 'b-prog' }
           : o.status === 'review' ? { t: '🔍 உரிமையாளர் சரிபார்ப்பில்', c: 'b-rev' }
           : { t: o.payoutStatus === 'paid' ? '✅ வழங்கப்பட்டது (Paid)' : '✅ வழங்கப்பட்டது (ஞாயிறு பட்டுவாடா)', c: 'b-done' };
 
@@ -471,14 +481,68 @@
             <div>⏱️ காலக்கெடு: <strong>${esc(o.deadline || '24 மணி நேரம்')}</strong> • 💰 உங்கள் பங்கு: <strong style="color:var(--emerald);">₹${o.astrologerAmount || 0}</strong></div>
           </div>
           <div class="q-box"><strong>கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>
-          ${o.status !== 'delivered' ? `
-            <div style="margin-top:12px;">
+          ${o.status === 'assigned' ? `
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-emerald" onclick="acceptOrder('${esc(o.id)}')">✅ ஆர்டரை ஏற்றுக்கொள்</button>
+              <button class="btn btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="declineOrder('${esc(o.id)}')">❌ இப்போது முடியாது</button>
+            </div>` : o.status !== 'delivered' ? `
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
               <button class="btn btn-emerald" onclick="openWorkModal('${esc(o.id)}')">
                 ${o.status === 'review' ? '✏️ சமர்ப்பித்த பலனைத் திருத்து' : '✍️ பலன் எழுது &amp; சமர்ப்பி'}
               </button>
+              <button class="btn btn-outline" onclick="copyBirthDetails('${esc(o.id)}')">📋 பிறந்த விவரம் நகலெடு</button>
+              <button class="btn btn-outline" onclick="askOwnerHelp('${esc(o.id)}')">📞 உரிமையாளர் உதவி</button>
             </div>` : ''}
         </div>`;
       }).join('');
+    }
+
+    async function acceptOrder(orderId) {
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          status: 'accepted',
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          acceptedByName: currentAstro.name || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('✅ ஆர்டரை ஏற்றுக்கொண்டீர்கள்! இப்போது பலன் எழுதலாம்.');
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
+      }
+    }
+
+    async function declineOrder(orderId) {
+      const reason = prompt('இந்த ஆர்டரை இப்போது ஏற்க முடியாத காரணம் (எ.கா: இன்று வெளியூர் / பிஸி):', 'இன்று பிஸியாக உள்ளேன்');
+      if (reason === null) return;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          status: 'declined',
+          declineReason: reason.trim() || 'தற்போது பிஸி',
+          declinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('ஆர்டர் உரிமையாளருக்குத் திருப்பி அனுப்பப்பட்டது.');
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
+      }
+    }
+
+    function copyBirthDetails(orderId) {
+      const o = myOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const txt = `ஆர்டர்: ${o.id}\nபெயர்: ${o.customerDisplayName} (${o.gender || ''})\nபிறந்த தேதி: ${o.dob}\nபிறந்த நேரம்: ${o.tob}\nபிறந்த ஊர்: ${o.pob}\nசேவை: ${o.service}`;
+      navigator.clipboard.writeText(txt).then(() => showToast('📋 பிறந்த விவரம் நகலெடுக்கப்பட்டது!'));
+    }
+
+    function askOwnerHelp(orderId) {
+      const msg = `🙏 வணக்கம் ஜெ. கரண் அவர்களே, ஆர்டர் ${orderId} குறித்து ஒரு சந்தேகம் உள்ளது (${currentAstro.name}).`;
+      window.open('https://wa.me/917418609681?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function addRemedyChip(text) {
+      const el = document.getElementById('workRem');
+      el.value = (el.value.trim() ? el.value.trim() + '\n' : '') + '• ' + text;
+      checkPolicyGuard();
     }
 
     function openWorkModal(orderId) {
@@ -574,7 +638,9 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); } });
     }
   </script>
+  <script src="./tanglish-engine.js"></script>
 </body>
 </html>

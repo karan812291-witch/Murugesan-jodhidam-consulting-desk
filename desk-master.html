@@ -216,6 +216,8 @@
       display: inline-flex; align-items: center; gap: 5px;
     }
     .st-assigned { background: #EFF6FF; color: #1D4ED8; }
+    .st-accepted { background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; }
+    .st-declined { background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; }
     .st-in_progress { background: #FEF3C7; color: #B45309; }
     .st-review { background: #FFEDD5; color: #C2410C; border: 1px solid #FDBA74; }
     .st-delivered { background: #ECFDF5; color: #047857; }
@@ -369,6 +371,7 @@
           </div>
         </div>
         <div class="top-actions">
+          <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-gold" onclick="openNewOrderModal()">＋ புதிய ஆர்டர்</button>
           <button class="btn-sm btn-ghost" onclick="mjOwnerSignOut()" title="வெளியேறு">வெளியேறு</button>
         </div>
@@ -426,7 +429,9 @@
         <div class="filter-row" id="orderFilterRow">
           <button class="chip active" data-st="all" onclick="setOrderFilter('all', this)">அனைத்தும்</button>
           <button class="chip" data-st="review" onclick="setOrderFilter('review', this)">🔍 சரிபார்ப்பு</button>
-          <button class="chip" data-st="assigned" onclick="setOrderFilter('assigned', this)">🆕 ஒதுக்கப்பட்டது</button>
+          <button class="chip" data-st="declined" onclick="setOrderFilter('declined', this)">⚠️ மறுக்கப்பட்டது</button>
+          <button class="chip" data-st="assigned" onclick="setOrderFilter('assigned', this)">🆕 ஏற்பு நிலுவை</button>
+          <button class="chip" data-st="accepted" onclick="setOrderFilter('accepted', this)">👍 ஏற்றுக்கொண்டவை</button>
           <button class="chip" data-st="in_progress" onclick="setOrderFilter('in_progress', this)">⏳ தயாராகிறது</button>
           <button class="chip" data-st="delivered" onclick="setOrderFilter('delivered', this)">✅ வழங்கப்பட்டது</button>
           <button class="chip" data-st="cancelled" onclick="setOrderFilter('cancelled', this)">❌ ரத்து</button>
@@ -559,7 +564,7 @@
           </div>
           <div class="field">
             <label>பிறந்த நேரம் *</label>
-            <input id="ordTob" placeholder="எ.கா: காலை 06:45 AM" />
+            <input id="ordTob" type="time" value="06:30" />
           </div>
           <div class="field">
             <label>பிறந்த ஊர் *</label>
@@ -577,7 +582,7 @@
         </div>
 
         <div class="field">
-          <label>வாடிக்கையாளரின் கேள்விகள் &amp; கூடுதல் விவரம் *</label>
+          <label>வாடிக்கையாளரின் கேள்விகள் &amp; கூடுதல் விவரம் (விருப்பம்)</label>
           <textarea id="ordQuestions" placeholder="வாடிக்கையாளர் கேட்ட முக்கியக் கேள்விகள் (பொருத்தம் எனில் 2-வது நபர் பிறந்த விவரத்தையும் இங்கே எழுதவும் — தொலைபேசி எண் சேர்க்க வேண்டாம்)"></textarea>
         </div>
 
@@ -730,8 +735,10 @@
     };
 
     const STATUS_MAP = {
-      assigned: { label: '🆕 ஒதுக்கப்பட்டது', cls: 'st-assigned' },
-      in_progress: { label: '⏳ தயாராகிறது', cls: 'st-in_progress' },
+      assigned: { label: '🆕 ஏற்பு நிலுவை', cls: 'st-assigned' },
+      accepted: { label: '👍 ஜோதிடர் ஏற்றுக்கொண்டார்', cls: 'st-accepted' },
+      declined: { label: '⚠️ ஜோதிடர் மறுத்தார் (மாற்றுக)', cls: 'st-declined' },
+      in_progress: { label: '⏳ பலன் தயாராகிறது', cls: 'st-in_progress' },
       review: { label: '🔍 சரிபார்ப்பு தேவை', cls: 'st-review' },
       delivered: { label: '✅ வழங்கப்பட்டது', cls: 'st-delivered' },
       cancelled: { label: '❌ ரத்து', cls: 'st-cancelled' }
@@ -913,7 +920,7 @@
     function renderKPIs() {
       const valid = state.publicOrders.filter(o => o.status !== 'cancelled');
       const reviewCnt = valid.filter(o => o.status === 'review').length;
-      const activeCnt = valid.filter(o => ['assigned', 'in_progress', 'review'].includes(o.status)).length;
+      const activeCnt = valid.filter(o => ['assigned', 'accepted', 'declined', 'in_progress', 'review'].includes(o.status)).length;
       const gross = valid.reduce((a, o) => a + (Number(o.fee) || 0), 0);
       const ownerEarned = valid.reduce((a, o) => a + (Number(o.ownerAmount) || 0), 0);
       const pendingPayout = valid
@@ -959,7 +966,7 @@
         const priv = state.privateVault[o.id] || {};
         const st = STATUS_MAP[o.status] || { label: o.status, cls: 'st-assigned' };
         const leaks = o.status === 'review' ? scanForLeaks((o.predictionText || '') + ' ' + (o.remediesText || '')) : [];
-        return `<div class="order-card ${o.status === 'review' ? 'needs-review' : ''}">
+        return `<div class="order-card ${(o.status === 'review' || o.status === 'declined') ? 'needs-review' : ''}">
           <div class="order-head">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span class="order-id">${esc(o.id)}</span>
@@ -980,6 +987,9 @@
               <div class="meta-row" style="margin-top:6px;">
                 <span>👳 ஜோதிடர்: <strong style="color:var(--slate);">${esc(o.astrologerName || 'ஒதுக்கப்படவில்லை')}</strong></span>
                 <span>⏱️ ${esc(o.deadline || '24 மணி நேரம்')}</span>
+                ${o.acceptedAt ? `<span style="color:#0369A1;font-weight:700;">👍 ஏற்பு: ${esc(o.acceptedByName || o.astrologerName)} (${fmtDate(o.acceptedAt)})</span>` : ''}
+                ${o.status === 'declined' ? `<span style="color:#DC2626;font-weight:700;">⚠️ காரணம்: ${esc(o.declineReason || 'பிஸி')}</span>` : ''}
+                ${o.paymentStatus === 'pending' ? `<span style="color:#D97706;font-weight:700;">⏳ கட்டணம் நிலுவை</span>` : ''}
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;justify-content:center;">
@@ -1014,14 +1024,15 @@
         openAstroModal();
         return;
       }
-      sel.innerHTML = activeAstros.map(a =>
-        `<option value="${esc(a.id)}" data-share="${a.sharePct || 60}">${esc(a.name)} (${esc(a.code || a.phone)}) — ${a.sharePct || 60}%</option>`
-      ).join('');
+      sel.innerHTML = activeAstros.map(a => {
+        const busyCnt = state.publicOrders.filter(o => o.astrologerId === a.id && ['assigned','accepted','in_progress'].includes(o.status)).length;
+        return `<option value="${esc(a.id)}" data-share="${a.sharePct || 60}">${esc(a.name)} (${esc(a.specialty || 'ஜாதகம்')}) • நிலுவை: ${busyCnt} • ${a.sharePct || 60}%</option>`;
+      }).join('');
       document.getElementById('ordCustName').value = '';
       document.getElementById('ordCustPhone').value = '';
       document.getElementById('ordPayRef').value = '';
       document.getElementById('ordDob').value = '';
-      document.getElementById('ordTob').value = '';
+      document.getElementById('ordTob').value = '06:30';
       document.getElementById('ordPob').value = '';
       document.getElementById('ordQuestions').value = '';
       document.getElementById('ordFee').value = '500';
@@ -1050,14 +1061,23 @@
       const fullName = document.getElementById('ordCustName').value.trim();
       const phone = document.getElementById('ordCustPhone').value.replace(/\D/g, '');
       const dob = document.getElementById('ordDob').value;
-      const tob = document.getElementById('ordTob').value.trim();
+      const rawTob = document.getElementById('ordTob').value.trim();
+      const tob = (function(t) {
+        if (!t || !t.includes(':')) return t;
+        const parts = t.split(':');
+        let h = parseInt(parts[0], 10);
+        const m = parts[1];
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return String(h).padStart(2, '0') + ':' + m + ' ' + ap;
+      })(rawTob);
       const pob = document.getElementById('ordPob').value.trim();
-      const questions = document.getElementById('ordQuestions').value.trim();
+      const questions = document.getElementById('ordQuestions').value.trim() || 'முழு ஜாதகப் பலன் & வழிகாட்டுதல்';
       const astroId = document.getElementById('ordAstroSelect').value;
       const fee = Math.max(0, Number(document.getElementById('ordFee').value) || 0);
       const pct = Math.min(100, Math.max(0, Number(document.getElementById('ordAstroPct').value) || 60));
 
-      if (!fullName || phone.length !== 10 || !dob || !tob || !pob || !questions || !astroId) {
+      if (!fullName || phone.length !== 10 || !dob || !tob || !pob || !astroId) {
         showToast('தயவுசெய்து * உள்ள அனைத்து விவரங்களையும் சரியாக நிரப்பவும் (10 இலக்க எண்).');
         return;
       }
@@ -1162,11 +1182,29 @@
           </div>
         </div>
 
-        <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;">
+        <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65;">
           <div><strong>பிறந்த விவரம்:</strong> ${esc(o.dob)} | ${esc(o.tob)} | ${esc(o.pob)} (${esc(o.gender || '—')})</div>
-          <div><strong>ஒதுக்கப்பட்ட ஜோதிடர்:</strong> ${esc(o.astrologerName)} | <strong>கட்டணம்:</strong> ₹${o.fee} (ஜோதிடர்: ₹${o.astrologerAmount}, உரிமையாளர்: ₹${o.ownerAmount})</div>
+          <div><strong>ஒதுக்கப்பட்ட ஜோதிடர்:</strong> ${esc(o.astrologerName)} | <strong>கட்டணம்:</strong> ₹${o.fee} (${o.paymentStatus === 'paid' ? '✅ Paid' : '⏳ Pending'}) • ஜோதிடர்: ₹${o.astrologerAmount} / கமிஷன்: ₹${o.ownerAmount}</div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #CBD5E1;font-size:12px;color:#334155;">
+            <strong>📍 ஆர்டர் நிலை வரலாறு:</strong>
+            பதிவு: ${fmtDate(o.createdAt)}
+            ${o.acceptedAt ? ` → <span style="color:#0369A1;font-weight:700;">👍 ஏற்றுக்கொண்டவர்: ${esc(o.acceptedByName || o.astrologerName)} (${fmtDate(o.acceptedAt)})</span>` : ' → ⏳ ஜோதிடர் ஏற்பு நிலுவை'}
+            ${o.submittedAt ? ` → <span style="color:#B45309;font-weight:700;">📤 பலன் சமர்ப்பிப்பு: ${fmtDate(o.submittedAt)}</span>` : ''}
+            ${o.deliveredAt ? ` → <span style="color:#047857;font-weight:700;">✅ வழங்கப்பட்டது: ${fmtDate(o.deliveredAt)}</span>` : ''}
+          </div>
+          ${o.status === 'declined' ? `<div style="margin-top:6px;color:#DC2626;font-weight:700;">⚠️ ஜோதிடர் மறுத்த காரணம்: ${esc(o.declineReason || 'தற்போது பிஸி')}</div>` : ''}
           <div style="margin-top:6px;"><strong>வாடிக்கையாளர் கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>
         </div>
+
+        ${o.status !== 'delivered' && o.status !== 'cancelled' ? `
+        <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span style="font-size:12px;font-weight:800;color:#92400E;">🔄 வேறு ஜோதிடருக்கு மாற்று:</span>
+          <select id="reassignAstroSel" style="flex:1;min-width:170px;padding:7px 10px;border-radius:8px;border:1px solid #F59E0B;font-size:12.5px;background:#fff;">
+            ${state.astrologers.filter(a => a.active !== false).map(a => `<option value="${esc(a.id)}" ${a.id === o.astrologerId ? 'selected' : ''}>${esc(a.name)} (${a.sharePct || 60}%)</option>`).join('')}
+          </select>
+          <button class="btn-sm btn-gold" onclick="reassignOrderAstrologer('${esc(o.id)}')">மாற்று</button>
+          ${o.paymentStatus === 'pending' ? `<button class="btn-sm btn-emerald" onclick="markOrderPaid('${esc(o.id)}')">💰 கட்டணம் Paid குறி</button>` : ''}
+        </div>` : ''}
 
         <div id="leakBannerBox"></div>
 
@@ -1185,7 +1223,7 @@
 
       const foot = document.getElementById('detFoot');
       foot.innerHTML = `
-        ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn-sm btn-outline" onclick="sendBackToAstrologer('${esc(o.id)}')">↩️ திருத்த அனுப்பு</button>` : ''}
+        ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn-sm btn-danger" onclick="cancelOrder('${esc(o.id)}')">❌ ரத்து</button><button class="btn-sm btn-outline" onclick="sendBackToAstrologer('${esc(o.id)}')">↩️ திருத்த அனுப்பு</button>` : ''}
         <button class="btn-sm btn-outline" onclick="saveEditedPrediction('${esc(o.id)}')">💾 பலனைச் சேமி</button>
         <button class="btn-sm btn-primary" onclick="printBrandedReport('${esc(o.id)}')">📄 Branded PDF</button>
         <button class="btn-sm btn-emerald" onclick="deliverToCustomerWhatsApp('${esc(o.id)}')">📱 WhatsApp அனுப்பு</button>
@@ -1239,6 +1277,52 @@
       });
       closeModal('modalOrderDetail');
       showToast('↩️ ஜோதிடருக்கு மீண்டும் திருத்த அனுப்பப்பட்டது');
+    }
+
+    async function reassignOrderAstrologer(orderId) {
+      const sel = document.getElementById('reassignAstroSel');
+      if (!sel || !sel.value) return;
+      const o = state.publicOrders.find(x => x.id === orderId);
+      const astro = state.astrologers.find(a => a.id === sel.value);
+      if (!o || !astro) return;
+      const pct = astro.sharePct || 60;
+      const fee = Number(o.fee) || 0;
+      const astAmt = Math.round((fee * pct) / 100);
+      const ownAmt = fee - astAmt;
+      await db.collection('desk_orders_public').doc(orderId).update({
+        astrologerId: astro.id,
+        astrologerName: astro.name,
+        astrologerCode: astro.code || '',
+        astrologerSharePct: pct,
+        astrologerAmount: astAmt,
+        ownerAmount: ownAmt,
+        status: 'assigned',
+        acceptedAt: null,
+        acceptedByName: '',
+        declineReason: '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      closeModal('modalOrderDetail');
+      showToast('🔄 ஆர்டர் ' + astro.name + ' அவர்களுக்கு மாற்றப்பட்டது!');
+    }
+
+    async function markOrderPaid(orderId) {
+      await db.collection('desk_orders_public').doc(orderId).update({
+        paymentStatus: 'paid',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast('💰 கட்டணம் பெறப்பட்டதாக (Paid) குறிக்கப்பட்டது!');
+      setTimeout(() => openOrderDetail(orderId), 250);
+    }
+
+    async function cancelOrder(orderId) {
+      if (!confirm('இந்த ஆர்டரை ரத்து செய்ய வேண்டுமா?')) return;
+      await db.collection('desk_orders_public').doc(orderId).update({
+        status: 'cancelled',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      closeModal('modalOrderDetail');
+      showToast('❌ ஆர்டர் ரத்து செய்யப்பட்டது');
     }
 
     async function deliverToCustomerWhatsApp(orderId) {
@@ -1613,7 +1697,9 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); } });
     }
   </script>
+  <script src="./tanglish-engine.js"></script>
 </body>
 </html>
