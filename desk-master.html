@@ -454,6 +454,11 @@
         Firebase Console → Firestore Database → Rules-இல் இந்தத் தொகுப்பில் உள்ள <code>firestore_rules_v27_49.txt</code> விதிகளை ஒட்டி <strong>Publish</strong> செய்தவுடன் உடனடியாகத் தரவுகள் இணைக்கப்படும்.
       </div>
 
+      <div id="mjNotifyPermBanner" style="display:none;background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:12px;padding:10px 14px;margin-bottom:14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;">
+        <span><strong>🔔 மொபைல் அறிவிப்புகள்:</strong> ஜோதிடர் ஆர்டர் ஏற்றாலோ பலன் அனுப்பினாலோ உடனே Notification பெற ON செய்யவும்.</span>
+        <button type="button" class="btn-sm btn-gold" onclick="mjNotify.requestPermission()">🔔 அறிவிப்பு ON</button>
+      </div>
+
       <!-- TAB 1: ORDERS -->
       <section id="tab-orders" class="tab-panel active">
         <div class="kpi-grid">
@@ -493,14 +498,14 @@
         </div>
 
         <div class="filter-row" id="orderFilterRow">
-          <button class="chip active" data-st="all" onclick="setOrderFilter('all', this)">அனைத்தும்</button>
-          <button class="chip" data-st="review" onclick="setOrderFilter('review', this)">🔍 சரிபார்ப்பு</button>
-          <button class="chip" data-st="declined" onclick="setOrderFilter('declined', this)">⚠️ மறுக்கப்பட்டது</button>
-          <button class="chip" data-st="assigned" onclick="setOrderFilter('assigned', this)">🆕 ஏற்பு நிலுவை</button>
-          <button class="chip" data-st="accepted" onclick="setOrderFilter('accepted', this)">👍 ஏற்றுக்கொண்டவை</button>
-          <button class="chip" data-st="in_progress" onclick="setOrderFilter('in_progress', this)">⏳ தயாராகிறது</button>
-          <button class="chip" data-st="delivered" onclick="setOrderFilter('delivered', this)">✅ வழங்கப்பட்டது</button>
-          <button class="chip" data-st="cancelled" onclick="setOrderFilter('cancelled', this)">❌ ரத்து</button>
+          <button class="chip active" data-st="all" onclick="setOrderFilter('all', this)">அனைத்தும் (<span id="fc_all">0</span>)</button>
+          <button class="chip" data-st="review" onclick="setOrderFilter('review', this)">🔍 சரிபார்ப்பு (<span id="fc_review">0</span>)</button>
+          <button class="chip" data-st="declined" onclick="setOrderFilter('declined', this)">⚠️ மறுக்கப்பட்டது (<span id="fc_declined">0</span>)</button>
+          <button class="chip" data-st="assigned" onclick="setOrderFilter('assigned', this)">🆕 ஏற்பு நிலுவை (<span id="fc_assigned">0</span>)</button>
+          <button class="chip" data-st="accepted" onclick="setOrderFilter('accepted', this)">👍 ஏற்றுக்கொண்டவை (<span id="fc_accepted">0</span>)</button>
+          <button class="chip" data-st="in_progress" onclick="setOrderFilter('in_progress', this)">⏳ தயாராகிறது (<span id="fc_in_progress">0</span>)</button>
+          <button class="chip" data-st="delivered" onclick="setOrderFilter('delivered', this)">✅ வழங்கப்பட்டது (<span id="fc_delivered">0</span>)</button>
+          <button class="chip" data-st="cancelled" onclick="setOrderFilter('cancelled', this)">❌ ரத்து (<span id="fc_cancelled">0</span>)</button>
         </div>
 
         <div id="ordersList" class="card-list"></div>
@@ -1058,10 +1063,32 @@
         }
       };
 
+      let prevMasterOrderMap = null;
       state.unsubs.push(
         db.collection('desk_orders_public').orderBy('createdAt', 'desc').onSnapshot((snap) => {
           document.getElementById('rulesAlert').style.display = 'none';
-          state.publicOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const nextOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (prevMasterOrderMap && window.mjNotify) {
+            nextOrders.forEach(o => {
+              const old = prevMasterOrderMap[o.id];
+              if (!old) return;
+              if (old.status !== o.status) {
+                if (o.status === 'review') {
+                  mjNotify.send('🔍 பலன் சமர்ப்பிக்கப்பட்டது!', `${o.astrologerName || 'ஜோதிடர்'} — ஆர்டர் ${o.id} பலன் சரிபார்ப்புக்கு தயார்.`, './icon-master-192.png', 'rev-' + o.id);
+                } else if (o.status === 'accepted') {
+                  mjNotify.send('👍 ஆர்டர் ஏற்கப்பட்டது', `${o.astrologerName || 'ஜோதிடர்'} ஆர்டர் ${o.id}-ஐ ஏற்றுக்கொண்டார்.`, './icon-master-192.png', 'acc-' + o.id);
+                } else if (o.status === 'declined') {
+                  mjNotify.send('⚠️ ஆர்டர் மறுக்கப்பட்டது!', `${o.astrologerName || 'ஜோதிடர்'} ஆர்டர் ${o.id}-ஐ மறுத்தார் (${o.declineReason || 'பிஸி'}).`, './icon-master-192.png', 'dec-' + o.id);
+                }
+              }
+              if (old.callStatus !== 'proposed' && o.callStatus === 'proposed') {
+                mjNotify.send('📞 ஜோதிடர் Call நேரம் அனுப்பியுள்ளார்', `ஆர்டர் ${o.id}: ${o.astroCallDate || ''} ${o.astroCallTime || ''}`, './icon-master-192.png', 'call-' + o.id);
+              }
+            });
+          }
+          prevMasterOrderMap = {};
+          nextOrders.forEach(o => { prevMasterOrderMap[o.id] = { status: o.status, callStatus: o.callStatus }; });
+          state.publicOrders = nextOrders;
           renderAll();
         }, onErr)
       );
@@ -1256,6 +1283,12 @@
       document.getElementById('kpiOwnerEarned').textContent = '₹' + ownerEarned.toLocaleString('en-IN');
       document.getElementById('kpiGrossSub').textContent = 'மொத்த வசூல்: ₹' + gross.toLocaleString('en-IN');
       document.getElementById('kpiPendingPayout').textContent = '₹' + pendingPayout.toLocaleString('en-IN');
+      const counts = { all: state.publicOrders.length, review: 0, declined: 0, assigned: 0, accepted: 0, in_progress: 0, delivered: 0, cancelled: 0 };
+      state.publicOrders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
+      Object.keys(counts).forEach(k => {
+        const el = document.getElementById('fc_' + k);
+        if (el) el.textContent = counts[k];
+      });
     }
 
     // ORDERS LIST
@@ -1334,6 +1367,7 @@
             </button>
             <button class="btn-sm btn-outline" onclick="alertAstrologerWhatsApp('${esc(o.id)}')">📲 ஜோதிடருக்கு Alert</button>
             ${o.status === 'delivered' ? `<button class="btn-sm btn-emerald" onclick="printBrandedReport('${esc(o.id)}')">📄 PDF அறிக்கை</button>` : ''}
+            ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நீக்கு</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -1637,6 +1671,7 @@
 
       const foot = document.getElementById('detFoot');
       foot.innerHTML = `
+        ${state.currentRole === 'owner' ? `<button class="btn-sm btn-danger" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நிரந்தரமாக நீக்கு</button>` : ''}
         ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn-sm btn-danger" onclick="cancelOrder('${esc(o.id)}')">❌ ரத்து</button><button class="btn-sm btn-outline" onclick="sendBackToAstrologer('${esc(o.id)}')">↩️ திருத்த அனுப்பு</button>` : ''}
         <button class="btn-sm btn-outline" onclick="saveEditedPrediction('${esc(o.id)}')">💾 பலனைச் சேமி</button>
         <button class="btn-sm btn-primary" onclick="printBrandedReport('${esc(o.id)}')">📄 Branded PDF</button>
@@ -1780,6 +1815,24 @@
       });
       closeModal('modalOrderDetail');
       showToast('❌ ஆர்டர் ரத்து செய்யப்பட்டது');
+    }
+
+    async function deleteOrderPermanently(orderId) {
+      if (state.currentRole !== 'owner') {
+        showToast('ஆர்டரை நிரந்தரமாக நீக்கும் உரிமை உரிமையாளருக்கு மட்டுமே உள்ளது.');
+        return;
+      }
+      if (!confirm('ஆர்டர் ' + orderId + '-ஐ நிரந்தரமாக நீக்க வேண்டுமா?\n(உங்கள் ஆப் மற்றும் ஜோதிடர் ஆப் இரண்டிலிருந்தும் முழுமையாக நீங்கிவிடும்!)')) return;
+      try {
+        const batch = db.batch();
+        batch.delete(db.collection('desk_orders_public').doc(orderId));
+        batch.delete(db.collection('desk_orders_private').doc(orderId));
+        await batch.commit();
+        closeModal('modalOrderDetail');
+        showToast('🗑️ ஆர்டர் ' + orderId + ' இரு ஆப்களிலிருந்தும் நிரந்தரமாக நீக்கப்பட்டது!');
+      } catch (e) {
+        showToast('நீக்குவதில் பிழை: ' + (e.message || e.code));
+      }
     }
 
     async function deliverToCustomerWhatsApp(orderId) {
@@ -2160,5 +2213,6 @@
   <script src="./tanglish-engine.js"></script>
   <script src="./voice-tools.js"></script>
   <script src="./master-lock.js"></script>
+  <script src="./notify-engine.js"></script>
 </body>
 </html>

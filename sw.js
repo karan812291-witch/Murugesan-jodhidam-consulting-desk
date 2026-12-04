@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mj-consulting-desk-v1-8';
+const CACHE_NAME = 'mj-consulting-desk-v1-10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './tanglish-engine.js',
   './voice-tools.js',
   './master-lock.js',
+  './notify-engine.js',
   './manifest.json',
   './manifest-master.json',
   './manifest-astrologer.json',
@@ -47,5 +48,17 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      if (clients.length > 0) {
+        return clients[0].focus();
+      }
+      return self.clients.openWindow('./');
+    })
   );
 });

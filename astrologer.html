@@ -217,6 +217,10 @@
     </header>
 
     <main class="container">
+      <div id="mjNotifyPermBanner" style="display:none;background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:12px;padding:10px 14px;margin-bottom:14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;">
+        <span><strong>🔔 புதிய ஆர்டர் அறிவிப்பு:</strong> உரிமையாளர் புதிய ஆர்டர் அனுப்பியவுடன் மொபைலில் Notification வர ON செய்யவும்.</span>
+        <button type="button" class="btn btn-emerald" style="padding:7px 12px;font-size:12px;" onclick="mjNotify.requestPermission()">🔔 அறிவிப்பு ON</button>
+      </div>
       <div class="kpi-grid">
         <div class="kpi">
           <div class="kpi-l">புதிய / நிலுவை ஆர்டர்கள்</div>
@@ -237,9 +241,9 @@
       </div>
 
       <div class="seg-tabs">
-        <button class="seg-btn active" id="segActive" onclick="setView('active')">📋 எனது ஆர்டர்கள்</button>
-        <button class="seg-btn" id="segDone" onclick="setView('done')">✅ முடித்தவை</button>
-        <button class="seg-btn" id="segPayout" onclick="setView('payout')">💰 பட்டுவாடா</button>
+        <button class="seg-btn active" id="segActive" onclick="setView('active')">📋 எனது ஆர்டர்கள் (<span id="acActive">0</span>)</button>
+        <button class="seg-btn" id="segDone" onclick="setView('done')">✅ முடித்தவை (<span id="acDone">0</span>)</button>
+        <button class="seg-btn" id="segPayout" onclick="setView('payout')">💰 பட்டுவாடா (<span id="acPayout">0</span>)</button>
       </div>
 
       <div id="contentArea"></div>
@@ -329,6 +333,25 @@
     let activeOrderId = null;
     let unsubs = [];
 
+    const HIDDEN_ORDERS_KEY = 'mj_desk_astro_hidden_orders_v1';
+    function getHiddenOrderIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_ORDERS_KEY) || '[]')); }
+      catch (e) { return new Set(); }
+    }
+    function hideAstroOrder(orderId) {
+      if (!confirm('முடிந்த ஆர்டர் ' + orderId + '-ஐ உங்கள் பட்டியலிலிருந்து நீக்க வேண்டுமா? (உங்கள் பட்டுவாடா கணக்கு பாதுகாப்பாக இருக்கும்)')) return;
+      const set = getHiddenOrderIds();
+      set.add(orderId);
+      localStorage.setItem(HIDDEN_ORDERS_KEY, JSON.stringify(Array.from(set)));
+      renderWorkspace();
+      showToast('🗑️ ஆர்டர் உங்கள் பட்டியலிலிருந்து நீக்கப்பட்டது');
+    }
+    function restoreHiddenAstroOrders() {
+      localStorage.removeItem(HIDDEN_ORDERS_KEY);
+      renderWorkspace();
+      showToast('♻️ மறைக்கப்பட்ட ஆர்டர்கள் மீண்டும் காட்டப்பட்டன');
+    }
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.style.display = 'block';
@@ -417,10 +440,24 @@
       unsubs = [];
 
       // Reads ONLY desk_orders_public (Zero customer phone!)
+      let prevAstroOrderMap = null;
       unsubs.push(
         db.collection('desk_orders_public').where('astrologerId', '==', currentAstro.id).onSnapshot((snap) => {
-          myOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          const next = snap.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+          if (prevAstroOrderMap && window.mjNotify) {
+            next.forEach(o => {
+              const old = prevAstroOrderMap[o.id];
+              if (!old && o.status === 'assigned') {
+                mjNotify.send('🆕 புதிய ஆலோசனை ஆர்டர்!', `ஆர்டர் ${o.id} — ${o.service || 'ஜாதகம்'} • உங்கள் பங்கு: ₹${o.astrologerAmount || 0}`, './icon-astro-192.png', 'new-' + o.id);
+              } else if (old && old.callStatus !== 'confirmed' && o.callStatus === 'confirmed') {
+                mjNotify.send('📞 Call நேரம் உறுதி!', `ஆர்டர் ${o.id}: ${o.confirmedCallDate || o.astroCallDate || ''} • ${o.confirmedCallTime || o.astroCallTime || ''}`, './icon-astro-192.png', 'cconf-' + o.id);
+              }
+            });
+          }
+          prevAstroOrderMap = {};
+          next.forEach(o => { prevAstroOrderMap[o.id] = { status: o.status, callStatus: o.callStatus }; });
+          myOrders = next;
           renderWorkspace();
         })
       );
@@ -453,6 +490,10 @@
       document.getElementById('kReview').textContent = review.length;
       document.getElementById('kDue').textContent = '₹' + dueAmt.toLocaleString('en-IN');
       document.getElementById('kPaid').textContent = '₹' + paidAmt.toLocaleString('en-IN');
+      const activeTotal = myOrders.filter(o => ['assigned', 'accepted', 'in_progress', 'review'].includes(o.status)).length;
+      const elAcA = document.getElementById('acActive'); if (elAcA) elAcA.textContent = activeTotal;
+      const elAcD = document.getElementById('acDone'); if (elAcD) elAcD.textContent = delivered.length;
+      const elAcP = document.getElementById('acPayout'); if (elAcP) elAcP.textContent = myPayouts.length;
 
       const area = document.getElementById('contentArea');
 
@@ -477,12 +518,15 @@
         return;
       }
 
+      const hiddenSet = getHiddenOrderIds();
+      const visibleDelivered = delivered.filter(o => !hiddenSet.has(o.id));
+      const hiddenCount = delivered.length - visibleDelivered.length;
       const list = currentView === 'active'
         ? myOrders.filter(o => ['assigned', 'accepted', 'in_progress', 'review'].includes(o.status))
-        : delivered;
+        : visibleDelivered;
 
       if (!list.length) {
-        area.innerHTML = `<div class="empty">${currentView === 'active' ? 'தற்போது நிலுவையில் ஆர்டர்கள் எதுவுமில்லை.' : 'இதுவரை முடித்த ஆர்டர்கள் எதுவுமில்லை.'}</div>`;
+        area.innerHTML = `<div class="empty">${currentView === 'active' ? 'தற்போது நிலுவையில் ஆர்டர்கள் எதுவுமில்லை.' : 'முடித்த ஆர்டர்கள் பட்டியல் சுத்தமாக உள்ளது.'}${currentView === 'done' && hiddenCount > 0 ? `<div style="margin-top:10px;"><button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="restoreHiddenAstroOrders()">♻️ நீக்கிய ${hiddenCount} ஆர்டர்களை மீண்டும் காட்டு</button></div>` : ''}</div>`;
         return;
       }
 
@@ -532,9 +576,12 @@
               </button>
               <button class="btn btn-outline" onclick="copyBirthDetails('${esc(o.id)}')">📋 பிறந்த விவரம் நகலெடு</button>
               <button class="btn btn-outline" onclick="askOwnerHelp('${esc(o.id)}')">📞 உரிமையாளர் உதவி</button>
-            </div>` : ''}
+            </div>` : `
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+              <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;color:#DC2626;border-color:#FCA5A5;" onclick="hideAstroOrder('${esc(o.id)}')">🗑️ பட்டியலிலிருந்து நீக்கு</button>
+            </div>`}
         </div>`;
-      }).join('');
+      }).join('') + (currentView === 'done' && hiddenCount > 0 ? `<div style="text-align:center;margin-top:12px;"><button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="restoreHiddenAstroOrders()">♻️ நீக்கிய ${hiddenCount} ஆர்டர்களை மீண்டும் காட்டு</button></div>` : '');
     }
 
     async function acceptOrder(orderId) {
@@ -754,5 +801,6 @@
   </script>
   <script src="./tanglish-engine.js"></script>
   <script src="./voice-tools.js"></script>
+  <script src="./notify-engine.js"></script>
 </body>
 </html>
