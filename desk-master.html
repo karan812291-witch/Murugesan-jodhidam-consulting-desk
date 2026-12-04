@@ -352,10 +352,23 @@
         <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
         Google கணக்கில் உள்நுழைக (Owner)
       </button>
-      <div id="authErr" class="auth-err"></div>
-      <div style="margin-top:18px;font-size:11.5px;color:#64748B;">
-        ஜோதிடர் பணித்தளமா? <a href="./astrologer.html" style="color:#5C0B1B;font-weight:700;">இங்கே செல்லவும் →</a>
+      <div style="display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:#94A3B8;font-size:11.5px;font-weight:700;">
+        <span style="flex:1;height:1px;background:#E2E8F0;"></span>
+        <span>அல்லது மேலாளர் (Manager Login)</span>
+        <span style="flex:1;height:1px;background:#E2E8F0;"></span>
       </div>
+      <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
+        <div class="field" style="margin:0;">
+          <label>மேலாளர் Login ID (எ.கா: staff1)</label>
+          <input id="mgrLoginId" type="text" placeholder="staff1 அல்லது email" autocomplete="username" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label>கடவுச்சொல் (Password)</label>
+          <input id="mgrLoginPass" type="password" placeholder="••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn-sm btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:14px;" id="btnMgrSignIn" onclick="mjManagerSignIn()">👔 மேலாளர் உள்நுழைவு</button>
+      </div>
+      <div id="authErr" class="auth-err"></div>
     </div>
   </div>
 
@@ -367,12 +380,14 @@
           <img src="./icon-master-192.png" alt="Logo" />
           <div class="brand-text">
             <h1>முருகேசன் ஆலோசனை மையம்</h1>
-            <span>Owner Command Center • Zero-Leak Vault</span>
+            <span id="roleSubtitle">Owner Command Center • Zero-Leak Vault</span>
           </div>
         </div>
         <div class="top-actions">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-gold" onclick="openNewOrderModal()">＋ புதிய ஆர்டர்</button>
+          <button class="btn-sm btn-ghost" id="btnOpenManagers" style="display:none;" onclick="openManagersModal()" title="மேலாளர்கள்">👔 மேலாளர்கள்</button>
+          <button class="btn-sm btn-ghost" onclick="mjMasterLock.openSettingsModal()" title="ஆப் பூட்டு">🔒 பூட்டு</button>
           <button class="btn-sm btn-ghost" onclick="mjOwnerSignOut()" title="வெளியேறு">வெளியேறு</button>
         </div>
       </div>
@@ -416,6 +431,11 @@
             <div class="kpi-val" id="kpiPendingPayout">₹0</div>
             <div class="kpi-sub">ஞாயிறு வழங்க வேண்டியது</div>
           </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#334155;line-height:1.6;">
+          <strong style="color:var(--maroon);">⚡ எளிய செயல்முறை:</strong>
+          1️⃣ <strong>＋ புதிய ஆர்டர்</strong> பதிவு → 2️⃣ ஜோதிடர் <strong>ஏற்பு / Call நேரம்</strong> → 3️⃣ <strong>பலன் சரிபார்ப்பு</strong> (Anti-Leak) → 4️⃣ <strong>WhatsApp / PDF</strong> அனுப்பி <strong>ஞாயிறு பட்டுவாடா</strong>.
         </div>
 
         <div class="toolbar">
@@ -581,8 +601,31 @@
           </div>
         </div>
 
+        <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:12px 14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>ஆலோசனை முறை (Consultation Mode)</label>
+            <select id="ordMode" onchange="toggleCallReqFields()">
+              <option value="report">📝 எழுத்து / குரல் பலன் (Text / Voice Report)</option>
+              <option value="call">📞 தொலைபேசி ஆலோசனை (Phone Call Request)</option>
+            </select>
+          </div>
+          <div id="ordCallReqFields" class="form-grid two" style="display:none;margin-top:10px;">
+            <div class="field">
+              <label>வாடிக்கையாளர் விரும்பும் Call தேதி</label>
+              <input id="ordCallDate" type="date" />
+            </div>
+            <div class="field">
+              <label>வாடிக்கையாளர் விரும்பும் Call நேரம்</label>
+              <input id="ordCallTime" type="time" value="18:00" />
+            </div>
+          </div>
+        </div>
+
         <div class="field">
-          <label>வாடிக்கையாளரின் கேள்விகள் &amp; கூடுதல் விவரம் (விருப்பம்)</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">வாடிக்கையாளரின் கேள்விகள் &amp; கூடுதல் விவரம் (விருப்பம்)</label>
+            <button type="button" class="btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('ordQuestions', this)">🎙️ பேசி எழுது</button>
+          </div>
           <textarea id="ordQuestions" placeholder="வாடிக்கையாளர் கேட்ட முக்கியக் கேள்விகள் (பொருத்தம் எனில் 2-வது நபர் பிறந்த விவரத்தையும் இங்கே எழுதவும் — தொலைபேசி எண் சேர்க்க வேண்டாம்)"></textarea>
         </div>
 
@@ -707,6 +750,48 @@
     </div>
   </div>
 
+  <!-- MODAL 5: STAFF / MANAGERS RBAC (OWNER ONLY) -->
+  <div class="modal-backdrop" id="modalManagers">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2>👔 மேலாளர்கள் (Staff / Manager Access)</h2>
+        <button class="modal-close" onclick="closeModal('modalManagers')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;">
+          <strong>🛡️ பாதுகாப்பான மேலாளர் கணக்கு:</strong> உங்கள் Gmail கொடுக்காமலேயே பணியாளருக்கு தனி <strong>Login ID &amp; Password</strong> கொடுக்கலாம். எப்போது வேண்டுமானாலும் 1-Click-இல் நிறுத்திவிடலாம் (Block). இவர்களுக்கு உங்கள் Main / Kai-Kanakku ஆப்கள் அணுகல் கிடையாது.
+        </div>
+        <div class="form-grid two">
+          <div class="field">
+            <label>மேலாளர் பெயர் *</label>
+            <input id="newMgrName" placeholder="எ.கா: ராஜேஷ்" />
+          </div>
+          <div class="field">
+            <label>Login ID * (இடைவெளி இன்றி)</label>
+            <input id="newMgrId" placeholder="எ.கா: staff1" />
+          </div>
+          <div class="field">
+            <label>கடவுச்சொல் (குறைந்தது 6 எழுத்து) *</label>
+            <input id="newMgrPass" type="text" placeholder="எ.கா: Mj@2026" />
+          </div>
+          <div class="field">
+            <label>கைபேசி எண் (WhatsApp அனுப்ப)</label>
+            <input id="newMgrPhone" type="tel" maxlength="10" placeholder="10 இலக்க எண்" />
+          </div>
+        </div>
+        <button class="btn-sm btn-emerald" id="btnCreateMgr" onclick="createManagerAccount()">➕ புதிய மேலாளர் உருவாக்கு</button>
+
+        <div style="margin-top:8px;">
+          <h3 style="font-size:14px;font-weight:800;margin-bottom:8px;color:var(--maroon);">தற்போதுள்ள மேலாளர்கள்</h3>
+          <div id="managersList" class="card-list"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-sm btn-outline" onclick="closeModal('modalManagers')">மூடு</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
@@ -729,6 +814,9 @@
       privateVault: {},
       astrologers: [],
       payouts: [],
+      managers: [],
+      currentRole: 'owner',
+      currentManagerName: '',
       orderFilter: 'all',
       activeOrderId: null,
       unsubs: []
@@ -812,18 +900,73 @@
       auth.signOut();
     }
 
-    auth.onAuthStateChanged((user) => {
+    function normalizeMgrEmail(rawId) {
+      const s = String(rawId || '').trim().toLowerCase();
+      if (!s) return '';
+      return s.includes('@') ? s : (s.replace(/[^a-z0-9._-]/g, '') + '@mjdesk.in');
+    }
+
+    async function mjManagerSignIn() {
+      const rawId = document.getElementById('mgrLoginId').value.trim();
+      const pass = document.getElementById('mgrLoginPass').value;
+      const errEl = document.getElementById('authErr');
+      errEl.style.display = 'none';
+      const email = normalizeMgrEmail(rawId);
+      if (!email || !pass || pass.length < 6) {
+        errEl.textContent = 'சரியான Login ID மற்றும் கடவுச்சொல் (குறைந்தது 6 எழுத்து) உள்ளிடவும்.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const btn = document.getElementById('btnMgrSignIn');
+      btn.disabled = true; btn.textContent = 'சரிபார்க்கப்படுகிறது...';
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (e) {
+        errEl.textContent = 'உள்நுழைவு தோல்வி: தவறான Login ID அல்லது கடவுச்சொல் (' + (e.code || e.message) + ')';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = '👔 மேலாளர் உள்நுழைவு';
+      }
+    }
+
+    auth.onAuthStateChanged(async (user) => {
       const errEl = document.getElementById('authErr');
       if (user) {
-        if ((user.email || '').toLowerCase() !== OWNER_EMAIL.toLowerCase()) {
-          errEl.textContent = 'அனுமதி மறுக்கப்பட்டது: ' + user.email + ' உரிமையாளர் கணக்கு அல்ல.';
-          errEl.style.display = 'block';
-          auth.signOut();
-          return;
+        const email = (user.email || '').toLowerCase();
+        if (email === OWNER_EMAIL.toLowerCase()) {
+          state.currentRole = 'owner';
+          state.currentManagerName = 'உரிமையாளர்';
+          document.getElementById('roleSubtitle').textContent = 'Owner Command Center • Zero-Leak Vault';
+          document.getElementById('btnOpenManagers').style.display = 'inline-flex';
+          document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = '');
+        } else {
+          // Verify active Manager in desk_managers/{uid}
+          try {
+            const mdoc = await db.collection('desk_managers').doc(user.uid).get();
+            if (!mdoc.exists || mdoc.data().active !== true) {
+              errEl.textContent = 'அனுமதி மறுக்கப்பட்டது: இந்த மேலாளர் கணக்கு நிறுத்தப்பட்டுள்ளது அல்லது அங்கீகரிக்கப்படவில்லை.';
+              errEl.style.display = 'block';
+              auth.signOut();
+              return;
+            }
+            const md = mdoc.data();
+            state.currentRole = 'manager';
+            state.currentManagerName = md.name || 'மேலாளர்';
+            document.getElementById('roleSubtitle').textContent = '👔 மேலாளர்: ' + state.currentManagerName + ' • Desk Access';
+            document.getElementById('btnOpenManagers').style.display = 'none';
+            // Hide payout settlement tab for staff (Owner-only financial settlement!)
+            document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = 'none');
+          } catch (e) {
+            errEl.textContent = 'அனுமதி சரிபார்ப்பு தோல்வி: ' + (e.message || e.code);
+            errEl.style.display = 'block';
+            auth.signOut();
+            return;
+          }
         }
         document.getElementById('authScreen').style.display = 'none';
         document.getElementById('appShell').style.display = 'block';
         startRealtimeListeners();
+        if (window.mjMasterLock) mjMasterLock.initOnAuth();
       } else {
         document.getElementById('authScreen').style.display = 'flex';
         document.getElementById('appShell').style.display = 'none';
@@ -866,6 +1009,15 @@
         }, onErr)
       );
 
+      if (state.currentRole === 'owner') {
+        state.unsubs.push(
+          db.collection('desk_managers').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+            state.managers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderManagersList();
+          }, onErr)
+        );
+      }
+
       state.unsubs.push(
         db.collection('desk_payouts').orderBy('createdAt', 'desc').onSnapshot((snap) => {
           state.payouts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -881,6 +1033,104 @@
       renderPayouts();
       document.getElementById('navBadgeOrders').textContent = state.publicOrders.length;
       document.getElementById('navBadgeAstros').textContent = state.astrologers.length;
+    }
+
+    function openManagersModal() {
+      if (state.currentRole !== 'owner') return;
+      renderManagersList();
+      openModal('modalManagers');
+    }
+
+    function renderManagersList() {
+      const box = document.getElementById('managersList');
+      if (!box) return;
+      if (!state.managers.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:20px;"><p>இதுவரை மேலாளர்கள் யாரும் சேர்க்கப்படவில்லை.</p></div>';
+        return;
+      }
+      box.innerHTML = state.managers.map(m => `
+        <div class="order-card" style="padding:12px 14px;">
+          <div class="order-head" style="margin-bottom:6px;">
+            <div>
+              <strong>${esc(m.name)}</strong>
+              <span class="order-id" style="margin-left:6px;">ID: ${esc(m.loginId || m.email)}</span>
+            </div>
+            <span class="status-badge ${m.active ? 'st-delivered' : 'st-declined'}">${m.active ? '🟢 செயலில்' : '🔴 நிறுத்தம்'}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button class="btn-sm ${m.active ? 'btn-danger' : 'btn-emerald'}" onclick="toggleManagerActive('${esc(m.id)}', ${!m.active})">
+              ${m.active ? '⛔ அணுகலை நிறுத்து (Block)' : '✅ மீண்டும் அனுமதி'}
+            </button>
+            ${m.phone ? `<button class="btn-sm btn-outline" onclick="shareManagerLogin('${esc(m.id)}')">📲 Login விவரம் அனுப்பு</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function createManagerAccount() {
+      if (state.currentRole !== 'owner') return;
+      const name = document.getElementById('newMgrName').value.trim();
+      const loginId = document.getElementById('newMgrId').value.trim().toLowerCase().replace(/[^a-z0-9._@-]/g, '');
+      const pass = document.getElementById('newMgrPass').value;
+      const phone = document.getElementById('newMgrPhone').value.replace(/\D/g, '');
+      if (!name || !loginId || pass.length < 6) {
+        showToast('பெயர், Login ID & குறைந்தது 6 எழுத்து கடவுச்சொல் அவசியம்!');
+        return;
+      }
+      const email = normalizeMgrEmail(loginId);
+      const btn = document.getElementById('btnCreateMgr');
+      btn.disabled = true; btn.textContent = 'உருவாக்கப்படுகிறது...';
+      try {
+        let secApp = firebase.apps.find(a => a.name === 'mjStaffCreator');
+        if (!secApp) secApp = firebase.initializeApp(FIREBASE_CONFIG, 'mjStaffCreator');
+        const secAuth = secApp.auth();
+        const cred = await secAuth.createUserWithEmailAndPassword(email, pass);
+        const uid = cred.user.uid;
+        await secAuth.signOut();
+
+        await db.collection('desk_managers').doc(uid).set({
+          uid,
+          name,
+          loginId,
+          email,
+          phone,
+          active: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById('newMgrName').value = '';
+        document.getElementById('newMgrId').value = '';
+        document.getElementById('newMgrPass').value = '';
+        document.getElementById('newMgrPhone').value = '';
+        showToast('✅ மேலாளர் ' + name + ' உருவாக்கப்பட்டார்! (Login ID: ' + loginId + ')');
+        if (phone.length === 10) {
+          const url = location.href;
+          const msg = `🙏 வணக்கம் ${name},\n\nமுருகேசன் ஜோதிடம் ஆலோசனை மையம் — மேலாளர் உள்நுழைவு விவரம்:\n🔗 இணைப்பு: ${url}\n🆔 Login ID: ${loginId}\n🔑 Password: ${pass}\n\n— ஜெ. கரண் BE, DA.`;
+          window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+        }
+      } catch (e) {
+        if (e.code === 'auth/operation-not-allowed') {
+          showToast('⚠️ Firebase Console → Authentication → Sign-in method → Email/Password-ஐ ON செய்யவும்!');
+        } else if (e.code === 'auth/email-already-in-use') {
+          showToast('இந்த Login ID ஏற்கனவே உள்ளது — வேறு ID கொடுக்கவும்.');
+        } else {
+          showToast('பிழை: ' + (e.message || e.code));
+        }
+      } finally {
+        btn.disabled = false; btn.textContent = '➕ புதிய மேலாளர் உருவாக்கு';
+      }
+    }
+
+    async function toggleManagerActive(uid, nextActive) {
+      if (state.currentRole !== 'owner') return;
+      await db.collection('desk_managers').doc(uid).update({ active: nextActive });
+      showToast(nextActive ? '✅ மேலாளர் அணுகல் மீண்டும் வழங்கப்பட்டது' : '⛔ மேலாளர் அணுகல் உடனடியாக நிறுத்தப்பட்டது!');
+    }
+
+    function shareManagerLogin(uid) {
+      const m = state.managers.find(x => x.id === uid);
+      if (!m || !m.phone) return;
+      const msg = `🙏 வணக்கம் ${m.name},\n\nமுருகேசன் ஜோதிடம் ஆலோசனை மையம் இணைப்பு:\n🔗 ${location.href}\n🆔 Login ID: ${m.loginId || m.email}\n(உங்களுக்கு வழங்கப்பட்ட கடவுச்சொல் பயன்படுத்தவும்)\n— ஜெ. கரண் BE, DA.`;
+      window.open('https://wa.me/91' + m.phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
     function switchTab(tab) {
@@ -990,6 +1240,8 @@
                 ${o.acceptedAt ? `<span style="color:#0369A1;font-weight:700;">👍 ஏற்பு: ${esc(o.acceptedByName || o.astrologerName)} (${fmtDate(o.acceptedAt)})</span>` : ''}
                 ${o.status === 'declined' ? `<span style="color:#DC2626;font-weight:700;">⚠️ காரணம்: ${esc(o.declineReason || 'பிஸி')}</span>` : ''}
                 ${o.paymentStatus === 'pending' ? `<span style="color:#D97706;font-weight:700;">⏳ கட்டணம் நிலுவை</span>` : ''}
+                ${o.voiceNoteData ? `<span style="color:#047857;font-weight:700;">🎧 குரல் பலன் (${esc(o.voiceNoteDuration || 'Audio')})</span>` : ''}
+                ${o.consultationMode === 'call' ? `<span style="color:${o.callStatus === 'confirmed' ? '#047857' : (o.callStatus === 'proposed' ? '#C2410C' : '#1D4ED8')};font-weight:800;">📞 Call: ${o.callStatus === 'confirmed' ? '✅ உறுதி (' + esc(o.astroCallDate || o.customerCallDate) + ' ' + esc(o.astroCallTime || o.customerCallTime) + ')' : (o.callStatus === 'proposed' ? '🔔 ஜோதிடர் நேரம் அனுப்பியுள்ளார் (' + esc(o.astroCallDate) + ' ' + esc(o.astroCallTime) + ')' : 'நேரம் நிலுவை')}</span>` : ''}
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;justify-content:center;">
@@ -1036,8 +1288,62 @@
       document.getElementById('ordPob').value = '';
       document.getElementById('ordQuestions').value = '';
       document.getElementById('ordFee').value = '500';
+      document.getElementById('ordMode').value = 'report';
+      document.getElementById('ordCallDate').value = '';
+      document.getElementById('ordCallTime').value = '18:00';
+      toggleCallReqFields();
       onOrderAstroChange();
       openModal('modalNewOrder');
+    }
+
+    function formatTime12h(t) {
+      if (!t || !t.includes(':')) return t || '';
+      const p = t.split(':');
+      let h = parseInt(p[0], 10);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return String(h).padStart(2, '0') + ':' + p[1] + ' ' + ap;
+    }
+
+    function toggleCallReqFields() {
+      const m = document.getElementById('ordMode').value;
+      document.getElementById('ordCallReqFields').style.display = m === 'call' ? 'grid' : 'none';
+    }
+
+    async function confirmCallSlot(orderId) {
+      const o = state.publicOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const finalDate = o.astroCallDate || o.customerCallDate || '';
+      const finalTime = o.astroCallTime || o.customerCallTime || '';
+      if (!finalDate) { showToast('முதலில் ஜோதிடர் Call தேதி/நேரம் அனுப்ப வேண்டும் (அல்லது வாடிக்கையாளர் தேதி இருக்க வேண்டும்).'); return; }
+      await db.collection('desk_orders_public').doc(orderId).update({
+        callStatus: 'confirmed',
+        confirmedCallDate: finalDate,
+        confirmedCallTime: finalTime,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast('✅ Call நேரம் உறுதி செய்யப்பட்டது! இப்போது இருவருக்கும் WhatsApp அறிவிப்பு அனுப்பலாம்.');
+      setTimeout(() => openOrderDetail(orderId), 250);
+    }
+
+    function notifyCallAstrologer(orderId) {
+      const o = state.publicOrders.find(x => x.id === orderId);
+      const astro = state.astrologers.find(a => a.id === o.astrologerId);
+      if (!o || !astro || !astro.phone) { showToast('ஜோதிடர் எண் இல்லை'); return; }
+      const d = o.confirmedCallDate || o.astroCallDate || o.customerCallDate || '—';
+      const t = o.confirmedCallTime || o.astroCallTime || o.customerCallTime || '—';
+      const msg = `🙏 வணக்கம் ${astro.name},\n\n📞 *முருகேசன் ஜோதிடம் — தொலைபேசி ஆலோசனை உறுதி (Call Confirmed)*\n🆔 ஆர்டர் எண்: ${o.id}\n📅 தேதி: ${d}\n⏰ நேரம்: ${t}\n\nகுறிப்பு: குறிப்பிட்ட நேரத்தில் உரிமையாளர் (7418609681) உங்களை Conference Call-இல் வாடிக்கையாளருடன் இணைப்பார். தயாராக இருக்கவும்!\n— ஜெ. கரண் BE, DA.`;
+      window.open('https://wa.me/91' + astro.phone + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function notifyCallCustomer(orderId) {
+      const o = state.publicOrders.find(x => x.id === orderId);
+      const priv = state.privateVault[orderId] || {};
+      if (!o || !priv.customerPhone) { showToast('வாடிக்கையாளர் எண் இல்லை'); return; }
+      const d = o.confirmedCallDate || o.astroCallDate || o.customerCallDate || '—';
+      const t = o.confirmedCallTime || o.astroCallTime || o.customerCallTime || '—';
+      const msg = `🙏 வணக்கம் ${priv.customerFullName || o.customerDisplayName},\n\n📞 *முருகேசன் ஜோதிடம் — தொலைபேசி ஆலோசனை நேரம் உறுதி!*\n🆔 ஆர்டர் எண்: ${o.id}\n🔮 சேவை: ${o.service}\n📅 தேதி: ${d}\n⏰ நேரம்: ${t}\n\nகுறிப்பிட்ட நேரத்தில் எங்கள் அதிகாரப்பூர்வ எண்ணிலிருந்து (7418609681) உங்களுக்கு அழைப்பு வரும். நன்றி!\n— *முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)*`;
+      window.open('https://wa.me/91' + priv.customerPhone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
     function onOrderAstroChange() {
@@ -1106,6 +1412,10 @@
           dob, tob, pob,
           questions: cleanQuestions,
           deadline: document.getElementById('ordDeadline').value,
+          consultationMode: document.getElementById('ordMode').value,
+          customerCallDate: document.getElementById('ordMode').value === 'call' ? document.getElementById('ordCallDate').value : '',
+          customerCallTime: document.getElementById('ordMode').value === 'call' ? formatTime12h(document.getElementById('ordCallTime').value) : '',
+          callStatus: document.getElementById('ordMode').value === 'call' ? 'requested' : 'none',
           astrologerId: astroId,
           astrologerName: astro.name || '',
           astrologerCode: astro.code || '',
@@ -1206,16 +1516,47 @@
           ${o.paymentStatus === 'pending' ? `<button class="btn-sm btn-emerald" onclick="markOrderPaid('${esc(o.id)}')">💰 கட்டணம் Paid குறி</button>` : ''}
         </div>` : ''}
 
+        ${o.consultationMode === 'call' ? `
+        <div style="background:${o.callStatus === 'confirmed' ? '#ECFDF5' : '#EFF6FF'};border:1.5px solid ${o.callStatus === 'confirmed' ? '#6EE7B7' : '#93C5FD'};border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;">
+          <div style="font-weight:800;color:${o.callStatus === 'confirmed' ? '#065F46' : '#1E40AF'};margin-bottom:4px;">📞 தொலைபேசி ஆலோசனை (Phone Call Scheduling)</div>
+          <div>• வாடிக்கையாளர் விரும்பிய நேரம்: <strong>${esc(o.customerCallDate || 'குறிப்பிடவில்லை')} • ${esc(o.customerCallTime || '—')}</strong></div>
+          <div>• ஜோதிடர் கொடுத்த இலவச நேரம்: <strong>${o.astroCallDate ? esc(o.astroCallDate) + ' • ' + esc(o.astroCallTime || '') : '⏳ ஜோதிடர் இன்னும் நேரம் அனுப்பவில்லை'}</strong> ${o.astroCallNote ? '(' + esc(o.astroCallNote) + ')' : ''}</div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+            ${o.callStatus !== 'confirmed' ? `<button class="btn-sm btn-emerald" onclick="confirmCallSlot('${esc(o.id)}')">✅ Call நேரம் உறுதி செய்</button>` : '<span class="status-badge st-delivered">✅ Call நேரம் உறுதி செய்யப்பட்டது</span>'}
+            <button class="btn-sm btn-primary" onclick="notifyCallAstrologer('${esc(o.id)}')">📲 ஜோதிடருக்கு Call அறிவிப்பு</button>
+            <button class="btn-sm btn-gold" onclick="notifyCallCustomer('${esc(o.id)}')">📱 வாடிக்கையாளருக்கு Call அறிவிப்பு</button>
+          </div>
+        </div>` : ''}
+
         <div id="leakBannerBox"></div>
 
         <div class="field">
-          <label>1. ஜோதிடர் பலன் (அனுப்பும் முன் நீங்கள் திருத்தலாம்)</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">1. ஜோதிடர் பலன் (அனுப்பும் முன் திருத்தலாம்)</label>
+            <button type="button" class="btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('detPredText', this)">🎙️ பேசி எழுது</button>
+          </div>
           <textarea id="detPredText" rows="5" oninput="refreshLeakScanner()" placeholder="ஜோதிடர் பலன் சமர்ப்பித்தவுடன் இங்கே தோன்றும்...">${esc(o.predictionText || '')}</textarea>
         </div>
 
         <div class="field">
-          <label>2. பரிகாரம் &amp; ஆலோசனை</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">2. பரிகாரம் &amp; ஆலோசனை</label>
+            <button type="button" class="btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('detRemText', this)">🎙️ பேசி எழுது</button>
+          </div>
           <textarea id="detRemText" rows="3" oninput="refreshLeakScanner()" placeholder="பரிகாரம் மற்றும் எளிய ஆலோசனைகள்...">${esc(o.remediesText || '')}</textarea>
+        </div>
+
+        <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:13px;color:var(--maroon);">🎤 குரல் பலன் பதிவு (Voice Note — அதிகபட்சம் 3 நிமிடம்)</strong>
+            <span id="detVoiceStatus" style="font-size:11.5px;font-weight:700;color:var(--muted);">${o.voiceNoteData ? '✅ குரல் பதிவு உள்ளது (' + esc(o.voiceNoteDuration || '') + ')' : 'பதிவு இல்லை'}</span>
+          </div>
+          <div id="detVoicePlayerWrap" style="margin-bottom:10px;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-sm btn-primary" id="btnDetRecVoice" onclick="recordMasterVoiceNote('${esc(o.id)}')">🎤 குரல் பதிவு செய்</button>
+            <button type="button" class="btn-sm btn-emerald" id="btnDetShareVoice" style="display:${o.voiceNoteData ? 'inline-flex' : 'none'};" onclick="shareMasterVoiceNote('${esc(o.id)}')">📤 குரல் பதிவை WhatsApp-இல் பகிர்</button>
+            <button type="button" class="btn-sm btn-outline" id="btnDetClearVoice" style="display:${o.voiceNoteData ? 'inline-flex' : 'none'};color:#DC2626;" onclick="clearMasterVoiceNote('${esc(o.id)}')">🗑️ நீக்கு</button>
+          </div>
         </div>
 
         ${o.astrologerNote ? `<div style="font-size:12px;background:#FFFBEB;border:1px solid #FDE68A;padding:10px 12px;border-radius:10px;"><strong>ஜோதிடர் குறிப்பு (உரிமையாளருக்கு மட்டும்):</strong> ${esc(o.astrologerNote)}</div>` : ''}
@@ -1230,6 +1571,8 @@
         ${o.status !== 'delivered' && o.status !== 'cancelled' ? `<button class="btn-sm btn-gold" onclick="markOrderDelivered('${esc(o.id)}')">✅ வழங்கப்பட்டது</button>` : ''}
       `;
 
+      window._masterVoiceDraft = o.voiceNoteData ? { dataUrl: o.voiceNoteData, duration: o.voiceNoteDuration || '', mime: o.voiceNoteMime || 'audio/webm' } : null;
+      mjVoice.renderAudioPlayer(document.getElementById('detVoicePlayerWrap'), o.voiceNoteData || '', o.voiceNoteDuration || '', o.voiceNoteMime || '');
       refreshLeakScanner();
       openModal('modalOrderDetail');
     }
@@ -1258,6 +1601,47 @@
       document.getElementById('detRemText').value = scrubLeaks(document.getElementById('detRemText').value);
       refreshLeakScanner();
       showToast('🛡️ தனிப்பட்ட எண்கள்/இணைப்புகள் நீக்கப்பட்டன!');
+    }
+
+    function recordMasterVoiceNote(orderId) {
+      mjVoice.toggleAudioRecord({
+        btnId: 'btnDetRecVoice',
+        statusId: 'detVoiceStatus',
+        playerWrapId: 'detVoicePlayerWrap'
+      }, async (rec) => {
+        window._masterVoiceDraft = rec;
+        document.getElementById('btnDetShareVoice').style.display = 'inline-flex';
+        document.getElementById('btnDetClearVoice').style.display = 'inline-flex';
+        await db.collection('desk_orders_public').doc(orderId).update({
+          voiceNoteData: rec.dataUrl,
+          voiceNoteDuration: rec.duration,
+          voiceNoteMime: rec.mime,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('🎤 குரல் பதிவு சேமிக்கப்பட்டது!');
+      });
+    }
+
+    function shareMasterVoiceNote(orderId) {
+      const o = state.publicOrders.find(x => x.id === orderId);
+      const v = window._masterVoiceDraft || (o && o.voiceNoteData ? { dataUrl: o.voiceNoteData, mime: o.voiceNoteMime } : null);
+      if (!v || !v.dataUrl) { showToast('பகிர குரல் பதிவு இல்லை'); return; }
+      mjVoice.shareAudioNote(v.dataUrl, orderId, v.mime);
+    }
+
+    async function clearMasterVoiceNote(orderId) {
+      window._masterVoiceDraft = null;
+      mjVoice.renderAudioPlayer(document.getElementById('detVoicePlayerWrap'), '', '', '');
+      document.getElementById('detVoiceStatus').textContent = 'பதிவு நீக்கப்பட்டது';
+      document.getElementById('btnDetShareVoice').style.display = 'none';
+      document.getElementById('btnDetClearVoice').style.display = 'none';
+      await db.collection('desk_orders_public').doc(orderId).update({
+        voiceNoteData: '',
+        voiceNoteDuration: '',
+        voiceNoteMime: '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast('🗑️ குரல் பதிவு நீக்கப்பட்டது');
     }
 
     async function saveEditedPrediction(orderId) {
@@ -1701,5 +2085,7 @@
     }
   </script>
   <script src="./tanglish-engine.js"></script>
+  <script src="./voice-tools.js"></script>
+  <script src="./master-lock.js"></script>
 </body>
 </html>

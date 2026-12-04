@@ -198,17 +198,17 @@
   <div id="appShell" style="display:none;">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="brand">
-          <img src="./icon-astro-192.png" alt="Logo" />
-          <div>
-            <h1 id="astroHeaderName">ஜோதிடர்</h1>
-            <span id="astroHeaderSub">முருகேசன் ஜோதிடம் குழு</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn-ghost" onclick="astroLogout()" title="வெளியேறு" style="padding:7px 10px;">⏻ வெளியேறு</button>
+          <div class="brand">
+            <img src="./icon-astro-192.png" alt="Logo" />
+            <div>
+              <h1 id="astroHeaderName">ஜோதிடர்</h1>
+              <span id="astroHeaderSub">முருகேசன் ஜோதிடம் குழு</span>
+            </div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
-          <button class="btn-ghost" onclick="astroLogout()">வெளியேறு</button>
-        </div>
+        <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
       </div>
     </header>
 
@@ -257,12 +257,18 @@
         </div>
 
         <div class="field">
-          <label>1. முக்கிய ஜாதகப் பலன்கள் *</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">1. முக்கிய ஜாதகப் பலன்கள் *</label>
+            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('workPred', this)">🎙️ பேசி எழுது</button>
+          </div>
           <textarea id="workPred" rows="6" oninput="checkPolicyGuard()" placeholder="தெளிவான, மரியாதையான தமிழில் ஜாதகப் பலன்களை எழுதவும்..."></textarea>
         </div>
 
         <div class="field">
-          <label>2. பரிகாரம் &amp; ஆலோசனை (விருப்பம்)</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">2. பரிகாரம் &amp; ஆலோசனை (விருப்பம்)</label>
+            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('workRem', this)">🎙️ பேசி எழுது</button>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
             <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('தினமும் காலை குலதெய்வ வழிபாடு செய்து நெய் தீபம் ஏற்றவும்.')">+ குலதெய்வ வழிபாடு</button>
             <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('வியாழக்கிழமை தட்சிணாமூர்த்திக்கு மஞ்சள் மலர் அர்ச்சனை செய்யவும்.')">+ குரு வழிபாடு</button>
@@ -270,6 +276,18 @@
             <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('வெள்ளிக்கிழமை மகாலட்சுமி / அம்மன் கோவிலில் தீபம் ஏற்றி வழிபடவும்.')">+ சுக்கிரன் வழிபாடு</button>
           </div>
           <textarea id="workRem" rows="3" oninput="checkPolicyGuard()" placeholder="எளிய பரிகாரம், கோவில் வழிபாடு அல்லது நடைமுறை ஆலோசனை..."></textarea>
+        </div>
+
+        <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong style="font-size:13px;color:#065F46;">🎤 குரல் பலன் பதிவு (விரும்பினால் — அதிகபட்சம் 3 நிமிடம்)</strong>
+            <span id="astroVoiceStatus" style="font-size:11.5px;font-weight:700;color:#475569;">பதிவு இல்லை</span>
+          </div>
+          <div id="astroVoicePlayerWrap" style="margin-bottom:8px;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-maroon" id="btnAstroRecVoice" style="padding:8px 13px;font-size:12.5px;" onclick="recordAstroVoiceNote()">🎤 குரல் பதிவு செய்</button>
+            <button type="button" class="btn btn-outline" id="btnAstroClearVoice" style="display:none;padding:8px 12px;font-size:12.5px;color:#DC2626;" onclick="clearAstroVoiceNote()">🗑️ நீக்கு</button>
+          </div>
         </div>
 
         <div class="field">
@@ -363,7 +381,7 @@
           throw new Error('உங்கள் கணக்கு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது.');
         }
         currentAstro = data;
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ phone, pin }));
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ phone, pin, profile: data }));
         enterWorkspace();
       } catch (e) {
         errEl.textContent = e.message || 'உள்நுழைவு தோல்வி';
@@ -375,12 +393,14 @@
     }
 
     function astroLogout() {
+      if (!confirm('நீங்கள் ஜோதிடர் பணித்தளத்திலிருந்து வெளியேற வேண்டுமா? (மீண்டும் உள்நுழைய எண் & PIN தேவைப்படும்)')) return;
       unsubs.forEach(u => { try { u(); } catch(e) {} });
       unsubs = [];
       localStorage.removeItem(SESSION_KEY);
       currentAstro = null;
       document.getElementById('appShell').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
+      showToast('வெற்றிகரமாக வெளியேறினீர்கள்');
     }
 
     function enterWorkspace() {
@@ -481,6 +501,22 @@
             <div>⏱️ காலக்கெடு: <strong>${esc(o.deadline || '24 மணி நேரம்')}</strong> • 💰 உங்கள் பங்கு: <strong style="color:var(--emerald);">₹${o.astrologerAmount || 0}</strong></div>
           </div>
           <div class="q-box"><strong>கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>
+          ${o.consultationMode === 'call' ? `
+          <div style="margin-top:10px;background:${o.callStatus === 'confirmed' ? '#ECFDF5' : '#EFF6FF'};border:1.5px solid ${o.callStatus === 'confirmed' ? '#6EE7B7' : '#93C5FD'};border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;">
+            <div style="font-weight:800;color:${o.callStatus === 'confirmed' ? '#065F46' : '#1E40AF'};">📞 தொலைபேசி ஆலோசனை (Phone Call)</div>
+            <div>• வாடிக்கையாளர் விரும்பிய நேரம்: <strong>${esc(o.customerCallDate || 'குறிப்பிடவில்லை')} • ${esc(o.customerCallTime || '—')}</strong></div>
+            ${o.callStatus === 'confirmed'
+              ? `<div style="margin-top:4px;color:#047857;font-weight:800;">✅ Call நேரம் உறுதி: ${esc(o.confirmedCallDate || o.astroCallDate)} • ${esc(o.confirmedCallTime || o.astroCallTime)} (உரிமையாளர் Conference Call இணைப்பார்)</div>`
+              : `<div style="margin-top:6px;">
+                  ${o.astroCallDate ? `<div style="color:#B45309;font-weight:700;margin-bottom:6px;">⏳ நீங்கள் அனுப்பிய நேரம்: ${esc(o.astroCallDate)} • ${esc(o.astroCallTime)} (உரிமையாளர் உறுதிப்படுத்தல் நிலுவை)</div>` : ''}
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
+                    <input id="cDate_${esc(o.id)}" type="date" value="${esc(o.astroCallDate || o.customerCallDate || '')}" style="padding:7px 8px;border-radius:8px;border:1px solid #93C5FD;font-size:12px;background:#fff;" />
+                    <input id="cTime_${esc(o.id)}" type="time" value="18:00" style="padding:7px 8px;border-radius:8px;border:1px solid #93C5FD;font-size:12px;background:#fff;" />
+                  </div>
+                  <button type="button" class="btn btn-maroon" style="margin-top:8px;padding:7px 12px;font-size:12px;" onclick="proposeCallSlot('${esc(o.id)}')">📅 எனது இலவச Call நேரம் அனுப்பு</button>
+                </div>`
+            }
+          </div>` : ''}
           ${o.status === 'assigned' ? `
             <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
               <button class="btn btn-emerald" onclick="acceptOrder('${esc(o.id)}')">✅ ஆர்டரை ஏற்றுக்கொள்</button>
@@ -545,6 +581,30 @@
       checkPolicyGuard();
     }
 
+    async function proposeCallSlot(orderId) {
+      const d = (document.getElementById('cDate_' + orderId) || {}).value || '';
+      const rawT = (document.getElementById('cTime_' + orderId) || {}).value || '';
+      if (!d || !rawT) { showToast('உங்கள் இலவச தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்'); return; }
+      const p = rawT.split(':');
+      let h = parseInt(p[0], 10);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const t12 = String(h).padStart(2, '0') + ':' + p[1] + ' ' + ap;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          status: 'accepted',
+          callStatus: 'proposed',
+          astroCallDate: d,
+          astroCallTime: t12,
+          astroCallProposedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('📅 உங்கள் இலவச Call நேரம் உரிமையாளருக்கு அனுப்பப்பட்டது!');
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
+      }
+    }
+
     function openWorkModal(orderId) {
       const o = myOrders.find(x => x.id === orderId);
       if (!o) return;
@@ -558,6 +618,10 @@
       document.getElementById('workPred').value = o.predictionText || '';
       document.getElementById('workRem').value = o.remediesText || '';
       document.getElementById('workNote').value = o.astrologerNote || '';
+      window._astroVoiceDraft = o.voiceNoteData ? { dataUrl: o.voiceNoteData, duration: o.voiceNoteDuration || '', mime: o.voiceNoteMime || 'audio/webm' } : null;
+      document.getElementById('astroVoiceStatus').textContent = o.voiceNoteData ? '✅ குரல் பதிவு உள்ளது (' + (o.voiceNoteDuration || '') + ')' : 'பதிவு இல்லை';
+      document.getElementById('btnAstroClearVoice').style.display = o.voiceNoteData ? 'inline-flex' : 'none';
+      mjVoice.renderAudioPlayer(document.getElementById('astroVoicePlayerWrap'), o.voiceNoteData || '', o.voiceNoteDuration || '', o.voiceNoteMime || '');
       checkPolicyGuard();
       document.getElementById('modalWork').classList.add('open');
     }
@@ -575,6 +639,25 @@
       return !bad;
     }
 
+    function recordAstroVoiceNote() {
+      mjVoice.toggleAudioRecord({
+        btnId: 'btnAstroRecVoice',
+        statusId: 'astroVoiceStatus',
+        playerWrapId: 'astroVoicePlayerWrap'
+      }, (rec) => {
+        window._astroVoiceDraft = rec;
+        document.getElementById('btnAstroClearVoice').style.display = 'inline-flex';
+        showToast('🎤 குரல் பலன் பதிவானது! சமர்ப்பி பட்டனை அழுத்தவும்.');
+      });
+    }
+
+    function clearAstroVoiceNote() {
+      window._astroVoiceDraft = null;
+      mjVoice.renderAudioPlayer(document.getElementById('astroVoicePlayerWrap'), '', '', '');
+      document.getElementById('astroVoiceStatus').textContent = 'பதிவு இல்லை';
+      document.getElementById('btnAstroClearVoice').style.display = 'none';
+    }
+
     async function saveWorkDraft() {
       if (!activeOrderId) return;
       await db.collection('desk_orders_public').doc(activeOrderId).update({
@@ -582,6 +665,9 @@
         predictionText: document.getElementById('workPred').value.trim(),
         remediesText: document.getElementById('workRem').value.trim(),
         astrologerNote: document.getElementById('workNote').value.trim(),
+        voiceNoteData: window._astroVoiceDraft ? window._astroVoiceDraft.dataUrl : '',
+        voiceNoteDuration: window._astroVoiceDraft ? window._astroVoiceDraft.duration : '',
+        voiceNoteMime: window._astroVoiceDraft ? window._astroVoiceDraft.mime : '',
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       closeWorkModal();
@@ -592,7 +678,7 @@
       if (!activeOrderId) return;
       const pred = document.getElementById('workPred').value.trim();
       const rem = document.getElementById('workRem').value.trim();
-      if (!pred) { showToast('தயவுசெய்து ஜாதகப் பலன்களை எழுதவும்'); return; }
+      if (!pred && !(window._astroVoiceDraft && window._astroVoiceDraft.dataUrl)) { showToast('தயவுசெய்து ஜாதகப் பலன் எழுதவும் அல்லது குரல் பதிவு செய்யவும்'); return; }
       if (!checkPolicyGuard()) { showToast('தனிப்பட்ட எண்/இணைப்பை நீக்கிய பின் சமர்ப்பிக்கவும்'); return; }
 
       await db.collection('desk_orders_public').doc(activeOrderId).update({
@@ -600,6 +686,9 @@
         predictionText: pred,
         remediesText: rem,
         astrologerNote: document.getElementById('workNote').value.trim(),
+        voiceNoteData: window._astroVoiceDraft ? window._astroVoiceDraft.dataUrl : '',
+        voiceNoteDuration: window._astroVoiceDraft ? window._astroVoiceDraft.duration : '',
+        voiceNoteMime: window._astroVoiceDraft ? window._astroVoiceDraft.mime : '',
         submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
@@ -607,10 +696,28 @@
       showToast('📤 பலன் உரிமையாளர் சரிபார்ப்புக்கு வெற்றிகரமாக அனுப்பப்பட்டது!');
     }
 
-    // AUTO-RESTORE SESSION
+    // PERSISTENT AUTO-RESTORE SESSION (Stays logged in until user taps Logout!)
     try {
       const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-      if (saved && saved.phone && saved.pin) {
+      if (saved && saved.profile && saved.profile.id) {
+        currentAstro = saved.profile;
+        enterWorkspace();
+        // Silent background check ONLY to refresh sharePct or detect if Owner paused account
+        db.collection('desk_astrologers').doc(saved.profile.id).get().then((doc) => {
+          if (doc.exists) {
+            const fresh = { id: doc.id, ...doc.data() };
+            if (fresh.active === false) {
+              localStorage.removeItem(SESSION_KEY);
+              location.reload();
+              return;
+            }
+            currentAstro = fresh;
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ phone: saved.phone, pin: saved.pin, profile: fresh }));
+            document.getElementById('astroHeaderName').textContent = fresh.name;
+            document.getElementById('astroHeaderSub').textContent = `${fresh.code || 'PANEL'} • பங்கு: ${fresh.sharePct || 60}%`;
+          }
+        }).catch(() => {});
+      } else if (saved && saved.phone && saved.pin) {
         astroLogin(saved.phone, saved.pin);
       }
     } catch (e) {}
@@ -642,5 +749,6 @@
     }
   </script>
   <script src="./tanglish-engine.js"></script>
+  <script src="./voice-tools.js"></script>
 </body>
 </html>

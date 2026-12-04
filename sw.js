@@ -1,10 +1,12 @@
-const CACHE_NAME = 'mj-consulting-desk-v1-4';
+const CACHE_NAME = 'mj-consulting-desk-v1-7';
 const CORE_ASSETS = [
   './',
   './index.html',
   './desk-master.html',
   './astrologer.html',
   './tanglish-engine.js',
+  './voice-tools.js',
+  './master-lock.js',
   './manifest.json',
   './manifest-master.json',
   './manifest-astrologer.json',

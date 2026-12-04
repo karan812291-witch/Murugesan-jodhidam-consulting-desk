@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+match /databases/{database}/documents {
+function isOwner() {
+return request.auth != null
+&& request.auth.token.email_verified == true
+&& request.auth.token.email in ["karan812291@gmail.com"];
+}
+match /panchangam_years/{docId} {
+allow read: if true;
+allow create, update, delete: if isOwner();
+allow create: if docId.matches('^friend_user_[6-9][0-9]{9}$')
+&& !request.resource.data.keys().hasAny(['verified', 'blocked', 'permissions', 'notebookAccess', 'paidCharts', 'chartCredits', 'totalChartsPurchased', 'usedChartsCount', 'totalChartsCalculated', 'chartStatsDaily', 'personalOffer', 'purchaseStatsDaily', 'purchaseRevenueDaily', 'freeCredits', 'freeCreditsExpiresAt', 'poruthamCredits', 'vasthuCredits']);
+allow update: if docId.matches('^friend_user_[6-9][0-9]{9}$')
+&& resource.data.get('blocked', false) != true
+&& !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'blocked', 'permissions', 'notebookAccess', 'paidCharts', 'chartCredits', 'totalChartsPurchased', 'usedChartsCount', 'totalChartsCalculated', 'chartStatsDaily', 'personalOffer', 'purchaseStatsDaily', 'purchaseRevenueDaily', 'freeCredits', 'freeCreditsExpiresAt', 'poruthamCredits', 'vasthuCredits']);
+allow delete: if docId.matches('^friend_user_[6-9][0-9]{9}$')
+&& resource.data.get('blocked', false) != true;
+}
+match /clients/{clientId} {
+allow read, create, update: if true;
+allow delete: if isOwner();
+}
+match /kaikanakku_clients/{clientId} {
+allow read, create, update: if true;
+allow delete: if isOwner();
+}
+match /otp_requests/{reqId} {
+allow read, create: if true;
+allow update, delete: if isOwner();
+}
+match /kaikanakku_otp_requests/{reqId} {
+allow read, create: if true;
+allow update, delete: if isOwner();
+}
+match /desk_orders_private/{orderId} {
+allow read, create, update, delete: if isOwner();
+}
+match /desk_orders_public/{orderId} {
+allow read: if true;
+allow create, delete: if isOwner();
+allow update: if isOwner()
+|| (
+request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedAt', 'acceptedByName', 'declineReason', 'declinedAt', 'predictionText', 'remediesText', 'astrologerNote', 'voiceNoteData', 'voiceNoteDuration', 'voiceNoteMime', 'callStatus', 'astroCallDate', 'astroCallTime', 'astroCallNote', 'astroCallProposedAt', 'submittedAt', 'updatedAt'])
+&& request.resource.data.status in ['accepted', 'declined', 'in_progress', 'review']
+);
+}
+match /desk_astrologers/{astroId} {
+allow read: if true;
+allow create, update, delete: if isOwner();
+}
+match /desk_payouts/{payoutId} {
+allow read: if true;
+allow create, update, delete: if isOwner();
+}
+}
+}
