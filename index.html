@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5C0B1B" />
+  <title>முருகேசன் ஜோதிடம் — ஆலோசனை மையம் (Consulting Desk)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --maroon: #5C0B1B;
+      --maroon-deep: #3D0611;
+      --gold: #B45309;
+      --amber: #F59E0B;
+      --ivory: #FBF8F4;
+      --slate: #1E293B;
+      --emerald: #047857;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+      background: linear-gradient(160deg, #3D0611 0%, #5C0B1B 45%, #1E293B 100%);
+      color: #FBF8F4;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      background: #FBF8F4;
+      color: #1E293B;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .hero {
+      background: linear-gradient(135deg, #5C0B1B 0%, #3D0611 100%);
+      padding: 28px 24px 24px;
+      text-align: center;
+      color: #FBF8F4;
+      border-bottom: 3px solid #F59E0B;
+    }
+    .hero img {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid #F59E0B;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    .hero h1 { font-size: 21px; font-weight: 800; line-height: 1.3; }
+    .hero p { font-size: 12.5px; color: #FDE68A; margin-top: 4px; opacity: 0.92; }
+    .body { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+    .portal-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #1E293B;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .portal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(92, 11, 27, 0.12);
+      border-color: #B45309;
+    }
+    .portal-card.master {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%);
+      border-color: rgba(180, 83, 9, 0.45);
+    }
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-box.master-bg { background: #5C0B1B; color: #FDE68A; }
+    .icon-box.astro-bg { background: #047857; color: #ECFDF5; }
+    .portal-info { flex: 1; }
+    .portal-info h2 { font-size: 15.5px; font-weight: 800; color: #1E293B; }
+    .portal-info p { font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45; }
+    .arrow { color: #94A3B8; flex-shrink: 0; }
+    .security-bar {
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      font-size: 11.5px;
+      color: #475569;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.45;
+    }
+    .footer {
+      text-align: center;
+      padding: 12px 20px 18px;
+      font-size: 11px;
+      color: #64748B;
+      border-top: 1px solid #F1F5F9;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hero">
+      <img src="./icon-192.png" alt="Murugesan Jodhidam Logo" />
+      <div class="badge">CONSULTING DESK • v1.0 ENTERPRISE</div>
+      <h1>முருகேசன் ஜோதிடம்</h1>
+      <p>பாதுகாப்பான ஆலோசனை ஒதுக்கீடு &amp; கமிஷன் மேலாண்மை</p>
+    </div>
+    <div class="body">
+      <a class="portal-card master" href="./desk-master.html">
+        <div class="icon-box master-bg">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="portal-info">
+          <h2>உரிமையாளர் கட்டுப்பாட்டு மையம்</h2>
+          <p>புதிய ஆர்டர் பதிவு, ஜோதிடர் ஒதுக்கீடு, பலன் சரிபார்ப்பு, WhatsApp/PDF அனுப்புதல் &amp; ஞாயிறு பட்டுவாடா</p>
+        </div>
+        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+
+      <a class="portal-card" href="./astrologer.html">
+        <div class="icon-box astro-bg">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        </div>
+        <div class="portal-info">
+          <h2>ஜோதிடர் பணித்தளம் (Panel Portal)</h2>
+          <p>ஒதுக்கப்பட்ட ஜாதக ஆர்டர்கள், பலன் சமர்ப்பிப்பு &amp; வாராந்திர வருமானக் கணக்கு</p>
+        </div>
+        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+
+      <div class="security-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div><strong>Zero-Leak பாதுகாப்பு:</strong> வாடிக்கையாளர் தொலைபேசி எண்கள் உரிமையாளர் பெட்டகத்தில் மட்டுமே பாதுகாக்கப்படும்; ஜோதிடர் தளத்தில் ஒருபோதும் காட்டப்படாது.</div>
+      </div>
+    </div>
+    <div class="footer">
+      முருகேசன் ஜோதிடம் — ஜெ. கரண் BE, DA. • சங்கராபுரம், கள்ளக்குறிச்சி
+    </div>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
