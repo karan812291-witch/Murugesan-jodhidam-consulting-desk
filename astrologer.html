@@ -452,12 +452,14 @@
                 mjNotify.send('🆕 புதிய ஆலோசனை ஆர்டர்!', `ஆர்டர் ${o.id} — ${o.service || 'ஜாதகம்'} • உங்கள் பங்கு: ₹${o.astrologerAmount || 0}`, './icon-astro-192.png', 'new-' + o.id);
               } else if (old && old.callStatus !== 'confirmed' && o.callStatus === 'confirmed') {
                 mjNotify.send('📞 Call நேரம் உறுதி!', `ஆர்டர் ${o.id}: ${o.confirmedCallDate || o.astroCallDate || ''} • ${o.confirmedCallTime || o.astroCallTime || ''}`, './icon-astro-192.png', 'cconf-' + o.id);
+              } else if ((!old || old.deleteRequestStatus !== 'pending') && o.deleteRequestStatus === 'pending') {
+                mjNotify.send('🗑️ ஆர்டர் நீக்க ஒப்புதல் தேவை!', `ஆர்டர் ${o.id}-ஐ நீக்க உரிமையாளர் அனுமதி கேட்டுள்ளார். OK கொடுக்கவும்.`, './icon-astro-192.png', 'dreq-' + o.id);
               }
             });
           }
           prevAstroOrderMap = {};
-          next.forEach(o => { prevAstroOrderMap[o.id] = { status: o.status, callStatus: o.callStatus }; });
-          myOrders = next;
+          next.forEach(o => { prevAstroOrderMap[o.id] = { status: o.status, callStatus: o.callStatus, deleteRequestStatus: o.deleteRequestStatus }; });
+          myOrders = next.filter(o => o.deleteRequestStatus !== 'approved');
           renderWorkspace();
         })
       );
@@ -542,6 +544,15 @@
             <span class="oid">${esc(o.id)}</span>
             <span class="badge ${stInfo.c}">${stInfo.t}</span>
           </div>
+          ${o.deleteRequestStatus === 'pending' ? `
+          <div style="margin-bottom:10px;background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:13px;font-weight:800;color:#991B1B;margin-bottom:6px;">🗑️ ஆர்டர் நீக்க ஒப்புதல் கோரிக்கை</div>
+            <div style="font-size:12px;color:#7F1D1D;line-height:1.5;margin-bottom:10px;">இந்த ஆர்டரை இரு ஆப்களிலிருந்தும் நீக்க உரிமையாளர் உங்கள் ஒப்புதலைக் கேட்டுள்ளார்.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-maroon" style="padding:8px 14px;font-size:12.5px;" onclick="respondDeleteRequest('${esc(o.id)}', 'approved')">✅ சரி, நீக்க ஒப்புதல் (OK)</button>
+              <button type="button" class="btn btn-outline" style="padding:8px 14px;font-size:12.5px;" onclick="respondDeleteRequest('${esc(o.id)}', 'rejected')">❌ வேண்டாம் (வைத்திரு)</button>
+            </div>
+          </div>` : ''}
           <div style="font-size:15px;font-weight:800;margin-bottom:4px;">${esc(o.customerDisplayName)} — ${esc(o.service)}</div>
           <div class="meta">
             <div>📅 பிறந்த தேதி: <strong>${esc(o.dob)}</strong> • நேரம்: <strong>${esc(o.tob)}</strong> (${esc(o.gender || '—')})</div>
@@ -582,6 +593,20 @@
             </div>`}
         </div>`;
       }).join('') + (currentView === 'done' && hiddenCount > 0 ? `<div style="text-align:center;margin-top:12px;"><button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="restoreHiddenAstroOrders()">♻️ நீக்கிய ${hiddenCount} ஆர்டர்களை மீண்டும் காட்டு</button></div>` : '');
+    }
+
+    async function respondDeleteRequest(orderId, decision) {
+      if (decision === 'approved' && !confirm('இந்த ஆர்டரை இரு ஆப்களிலிருந்தும் நிரந்தரமாக நீக்க ஒப்புதல் அளிக்கிறீர்களா?')) return;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          deleteRequestStatus: decision,
+          deleteRespondedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(decision === 'approved' ? '✅ ஒப்புதல் அளிக்கப்பட்டது — ஆர்டர் இரு ஆப்களிலிருந்தும் நீக்கப்பட்டது!' : '❌ நீக்கக் கோரிக்கை மறுக்கப்பட்டது.');
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || e.code));
+      }
     }
 
     async function acceptOrder(orderId) {

@@ -1084,11 +1084,25 @@
               if (old.callStatus !== 'proposed' && o.callStatus === 'proposed') {
                 mjNotify.send('📞 ஜோதிடர் Call நேரம் அனுப்பியுள்ளார்', `ஆர்டர் ${o.id}: ${o.astroCallDate || ''} ${o.astroCallTime || ''}`, './icon-master-192.png', 'call-' + o.id);
               }
+              if (old.deleteRequestStatus !== 'rejected' && o.deleteRequestStatus === 'rejected') {
+                mjNotify.send('❌ நீக்கக் கோரிக்கை மறுக்கப்பட்டது', `${o.astrologerName || 'ஜோதிடர்'} ஆர்டர் ${o.id}-ஐ நீக்க மறுத்தார்.`, './icon-master-192.png', 'drej-' + o.id);
+              }
+            });
+          }
+          // Auto-delete orders that Astrologer has confirmed (OK) for removal!
+          if (state.currentRole === 'owner') {
+            nextOrders.filter(o => o.deleteRequestStatus === 'approved').forEach(o => {
+              const b = db.batch();
+              b.delete(db.collection('desk_orders_public').doc(o.id));
+              b.delete(db.collection('desk_orders_private').doc(o.id));
+              b.commit().then(() => {
+                if (window.mjNotify) mjNotify.send('🗑️ இரு ஆப்களிலிருந்தும் நீக்கப்பட்டது', `${o.astrologerName || 'ஜோதிடர்'} ஒப்புதலுடன் ஆர்டர் ${o.id} நீக்கப்பட்டது.`, './icon-master-192.png', 'dok-' + o.id);
+              }).catch(() => {});
             });
           }
           prevMasterOrderMap = {};
           nextOrders.forEach(o => { prevMasterOrderMap[o.id] = { status: o.status, callStatus: o.callStatus }; });
-          state.publicOrders = nextOrders;
+          state.publicOrders = nextOrders.filter(o => o.deleteRequestStatus !== 'approved');
           renderAll();
         }, onErr)
       );
@@ -1347,6 +1361,7 @@
                 ${o.status === 'declined' ? `<span style="color:#DC2626;font-weight:700;">⚠️ காரணம்: ${esc(o.declineReason || 'பிஸி')}</span>` : ''}
                 ${o.paymentStatus === 'pending' ? `<span style="color:#D97706;font-weight:700;">⏳ கட்டணம் நிலுவை</span>` : ''}
                 ${o.voiceNoteData ? `<span style="color:#047857;font-weight:700;">🎧 குரல் பலன் (${esc(o.voiceNoteDuration || 'Audio')})</span>` : ''}
+                ${o.deleteRequestStatus === 'pending' ? `<span style="color:#DC2626;font-weight:800;">⏳ நீக்க ஒப்புதல் நிலுவை (ஜோதிடர் OK காத்திருப்பு)</span>` : (o.deleteRequestStatus === 'rejected' ? `<span style="color:#B45309;font-weight:700;">ℹ️ ஜோதிடர் நீக்க மறுத்தார்</span>` : '')}
                 ${o.consultationMode === 'call' ? `<span style="color:${o.callStatus === 'confirmed' ? '#047857' : (o.callStatus === 'proposed' ? '#C2410C' : '#1D4ED8')};font-weight:800;">📞 Call: ${o.callStatus === 'confirmed' ? '✅ உறுதி (' + esc(o.astroCallDate || o.customerCallDate) + ' ' + esc(o.astroCallTime || o.customerCallTime) + ')' : (o.callStatus === 'proposed' ? '🔔 ஜோதிடர் நேரம் அனுப்பியுள்ளார் (' + esc(o.astroCallDate) + ' ' + esc(o.astroCallTime) + ')' : 'நேரம் நிலுவை')}</span>` : ''}
               </div>
             </div>
@@ -1819,17 +1834,47 @@
 
     async function deleteOrderPermanently(orderId) {
       if (state.currentRole !== 'owner') {
-        showToast('ஆர்டரை நிரந்தரமாக நீக்கும் உரிமை உரிமையாளருக்கு மட்டுமே உள்ளது.');
+        showToast('ஆர்டரை நீக்கும் உரிமை உரிமையாளருக்கு மட்டுமே உள்ளது.');
         return;
       }
-      if (!confirm('ஆர்டர் ' + orderId + '-ஐ நிரந்தரமாக நீக்க வேண்டுமா?\n(உங்கள் ஆப் மற்றும் ஜோதிடர் ஆப் இரண்டிலிருந்தும் முழுமையாக நீங்கிவிடும்!)')) return;
+      const o = state.publicOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const needsAstroOk = ['accepted', 'in_progress', 'review', 'delivered'].includes(o.status);
+
+      if (needsAstroOk) {
+        if (o.deleteRequestStatus === 'pending') {
+          if (confirm('நீக்கக் கோரிக்கையை ரத்து செய்ய வேண்டுமா?')) {
+            await db.collection('desk_orders_public').doc(orderId).update({
+              deleteRequestStatus: '',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            showToast('நீக்கக் கோரிக்கை ரத்து செய்யப்பட்டது.');
+          }
+          return;
+        }
+        if (!confirm('ஜோதிடர் ஏற்றுக்கொண்ட/முடித்த ஆர்டர் (' + orderId + ') இது.\n\nஜோதிடருக்கு நீக்க ஒப்புதல் கோரிக்கை (Confirmation) அனுப்பவா? அவர் OK கொடுத்தவுடன் இரு ஆப்களிலிருந்தும் தானாக நீங்கிவிடும்.')) return;
+        try {
+          await db.collection('desk_orders_public').doc(orderId).update({
+            deleteRequestStatus: 'pending',
+            deleteRequestedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          closeModal('modalOrderDetail');
+          showToast('📩 ஜோதிடருக்கு நீக்க ஒப்புதல் கோரிக்கை அனுப்பப்பட்டது! அவர் OK கொடுத்ததும் இரு ஆப்களிலும் நீங்கும்.');
+        } catch (e) {
+          showToast('பிழை: ' + (e.message || e.code));
+        }
+        return;
+      }
+
+      if (!confirm('ஆர்டர் ' + orderId + '-ஐ நிரந்தரமாக நீக்க வேண்டுமா?\n(இரு ஆப்களிலிருந்தும் உடனே நீங்கிவிடும்!)')) return;
       try {
         const batch = db.batch();
         batch.delete(db.collection('desk_orders_public').doc(orderId));
         batch.delete(db.collection('desk_orders_private').doc(orderId));
         await batch.commit();
         closeModal('modalOrderDetail');
-        showToast('🗑️ ஆர்டர் ' + orderId + ' இரு ஆப்களிலிருந்தும் நிரந்தரமாக நீக்கப்பட்டது!');
+        showToast('🗑️ ஆர்டர் ' + orderId + ' இரு ஆப்களிலிருந்தும் நீக்கப்பட்டது!');
       } catch (e) {
         showToast('நீக்குவதில் பிழை: ' + (e.message || e.code));
       }
