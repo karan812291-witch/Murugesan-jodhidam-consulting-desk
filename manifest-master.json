@@ -1,0 +1,36 @@
+{
+  "id": "./desk-master.html",
+  "name": "MJ Desk Master — முருகேசன் ஆலோசனை மையம்",
+  "short_name": "MJ Master",
+  "description": "Murugesan Jodhidam Owner Command Center — Order Routing, Anti-Leak Firewall & Weekly Payout Ledger",
+  "start_url": "./desk-master.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#5C0B1B",
+  "theme_color": "#5C0B1B",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon-master-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-master-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-master-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

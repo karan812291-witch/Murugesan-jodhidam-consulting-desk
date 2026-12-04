@@ -1,12 +1,18 @@
-const CACHE_NAME = 'mj-consulting-desk-v1-0';
+const CACHE_NAME = 'mj-consulting-desk-v1-1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './desk-master.html',
   './astrologer.html',
   './manifest.json',
+  './manifest-master.json',
+  './manifest-astrologer.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-master-192.png',
+  './icon-master-512.png',
+  './icon-astro-192.png',
+  './icon-astro-512.png'
 ];
 
 self.addEventListener('install', (event) => {
