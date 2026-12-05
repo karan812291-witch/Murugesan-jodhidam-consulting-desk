@@ -435,7 +435,8 @@
         </div>
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
-          <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 11px;">☰ மெனு</button>
+          <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.18</span>
         </div>
       </div>
     </header>
@@ -688,6 +689,19 @@
             <button type="button" class="btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('ordQuestions', this)">🎙️ பேசி எழுது</button>
           </div>
           <textarea id="ordQuestions" placeholder="வாடிக்கையாளர் கேட்ட முக்கியக் கேள்விகள் (பொருத்தம் எனில் 2-வது நபர் பிறந்த விவரத்தையும் இங்கே எழுதவும் — தொலைபேசி எண் சேர்க்க வேண்டாம்)"></textarea>
+        </div>
+
+        <div style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 13px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label style="font-size:12.5px;font-weight:800;color:var(--maroon);margin:0;">📷 ஜாதகப் படம் இணை (விருப்பம் • தானாகச் சுருக்கப்படும்)</label>
+            <button type="button" id="btnClearOrdPhoto" class="btn-sm btn-outline" style="display:none;padding:4px 9px;font-size:11px;color:#DC2626;" onclick="clearOrderChartPhoto()">🗑️ நீக்கு</button>
+          </div>
+          <input id="ordChartPhotoInput" type="file" accept="image/*" onchange="handleOrderChartPhoto(this)" style="margin-top:8px;font-size:12px;width:100%;" />
+          <div id="ordPhotoPreviewWrap" style="margin-top:8px;display:none;">
+            <img id="ordPhotoPreviewImg" style="max-height:150px;border-radius:10px;border:1.5px solid #F59E0B;display:block;" alt="Chart Preview" />
+            <span id="ordPhotoSizeInfo" style="font-size:11px;color:#047857;font-weight:700;"></span>
+          </div>
+          <div style="font-size:10.5px;color:#64748B;margin-top:5px;">💾 சேமிப்புப் பாதுகாப்பு: ஒரு ஜோதிடருக்கு கடைசி 20 ஜாதகப் படங்கள் மட்டுமே database-இல் இருக்கும்; 21-வது பழைய படம் தானாக நீக்கப்படும்.</div>
         </div>
 
         <div class="form-grid two">
@@ -1254,6 +1268,7 @@
 
     async function toggleManagerActive(uid, nextActive) {
       if (state.currentRole !== 'owner') return;
+      if (!confirm(nextActive ? 'இந்த மேலாளருக்கு மீண்டும் அணுகல் வழங்கவா?' : 'இந்த மேலாளரின் அணுகலை உடனடியாக நிறுத்தவா (Block)?')) return;
       await db.collection('desk_managers').doc(uid).update({ active: nextActive });
       showToast(nextActive ? '✅ மேலாளர் அணுகல் மீண்டும் வழங்கப்பட்டது' : '⛔ மேலாளர் அணுகல் உடனடியாக நிறுத்தப்பட்டது!');
     }
@@ -1468,6 +1483,83 @@
     }
 
     // CREATE NEW ORDER
+    window._pendingOrderChartPhoto = '';
+
+    function clearOrderChartPhoto() {
+      window._pendingOrderChartPhoto = '';
+      const inp = document.getElementById('ordChartPhotoInput');
+      if (inp) inp.value = '';
+      const wrap = document.getElementById('ordPhotoPreviewWrap');
+      if (wrap) wrap.style.display = 'none';
+      const btn = document.getElementById('btnClearOrdPhoto');
+      if (btn) btn.style.display = 'none';
+    }
+
+    function handleOrderChartPhoto(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) { clearOrderChartPhoto(); return; }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxW = 1000;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          if (dataUrl.length > 380000) dataUrl = canvas.toDataURL('image/jpeg', 0.52);
+          window._pendingOrderChartPhoto = dataUrl;
+          const prev = document.getElementById('ordPhotoPreviewImg');
+          if (prev) prev.src = dataUrl;
+          const info = document.getElementById('ordPhotoSizeInfo');
+          if (info) info.textContent = '✅ தயார் (' + Math.round((dataUrl.length * 0.75) / 1024) + ' KB)';
+          document.getElementById('ordPhotoPreviewWrap').style.display = 'block';
+          document.getElementById('btnClearOrdPhoto').style.display = 'inline-flex';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Automatically keep ONLY the latest 20 horoscope photos per astrologer to save Firestore storage!
+    async function autoPruneAstrologerPhotos(astroId) {
+      if (!astroId) return;
+      try {
+        const snap = await db.collection('desk_orders_public').where('astrologerId', '==', astroId).get();
+        const withPhotos = snap.docs
+          .map(d => ({ id: d.id, data: d.data() }))
+          .filter(x => x.data && x.data.chartPhotoData)
+          .sort((a, b) => ((b.data.createdAt && b.data.createdAt.seconds) || 0) - ((a.data.createdAt && a.data.createdAt.seconds) || 0));
+        if (withPhotos.length <= 20) return;
+        const toPrune = withPhotos.slice(20);
+        const batch = db.batch();
+        toPrune.forEach(x => {
+          batch.update(db.collection('desk_orders_public').doc(x.id), {
+            chartPhotoData: '',
+            chartPhotoPruned: true
+          });
+        });
+        await batch.commit();
+      } catch (e) {
+        console.warn('[AutoPrunePhotos]', e);
+      }
+    }
+
+    function openPhotoLightbox(src) {
+      let lb = document.getElementById('mjPhotoLightbox');
+      if (!lb) {
+        lb = document.createElement('div');
+        lb.id = 'mjPhotoLightbox';
+        lb.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
+        lb.innerHTML = '<button type="button" onclick="document.getElementById(\'mjPhotoLightbox\').style.display=\'none\'" style="position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:none;background:#F59E0B;color:#1E293B;font-size:20px;font-weight:900;cursor:pointer;">✕</button><img id="mjPhotoLightboxImg" style="max-width:96vw;max-height:86vh;border-radius:12px;border:2px solid #F59E0B;" />';
+        document.body.appendChild(lb);
+      }
+      document.getElementById('mjPhotoLightboxImg').src = src;
+      lb.style.display = 'flex';
+    }
+
     function openNewOrderModal() {
       const sel = document.getElementById('ordAstroSelect');
       const activeAstros = state.astrologers.filter(a => a.active !== false);
@@ -1493,6 +1585,7 @@
       document.getElementById('ordCallDate').value = '';
       document.getElementById('ordCallTime').value = '18:00';
       toggleCallReqFields();
+      if (typeof clearOrderChartPhoto === 'function') clearOrderChartPhoto();
       onOrderAstroChange();
       openModal('modalNewOrder');
     }
@@ -1628,6 +1721,7 @@
           paymentStatus: document.getElementById('ordPayStatus').value,
           status: 'assigned',
           payoutStatus: 'unpaid',
+          chartPhotoData: window._pendingOrderChartPhoto || '',
           predictionText: '',
           remediesText: '',
           astrologerNote: '',
@@ -1646,6 +1740,8 @@
         });
 
         await batch.commit();
+        if (window._pendingOrderChartPhoto) autoPruneAstrologerPhotos(astroId);
+        clearOrderChartPhoto();
         closeModal('modalNewOrder');
         showToast('✅ ஆர்டர் ' + orderId + ' பாதுகாப்பாகப் பதிவு செய்யப்பட்டது!');
         if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_astrologer', targetUserId: astroId, title: '🆕 புதிய ஆலோசனை ஆர்டர்!', body: 'ஆர்டர் ' + orderId + ' • ' + document.getElementById('ordService').value + ' • உங்கள் பங்கு: ₹' + astAmt, url: location.href.replace(/[^/]*$/, 'astrologer.html'), icon: location.href.replace(/[^/]*$/, 'icon-astro-192.png') });
@@ -1707,6 +1803,7 @@
           </div>
           ${o.status === 'declined' ? `<div style="margin-top:6px;color:#DC2626;font-weight:700;">⚠️ ஜோதிடர் மறுத்த காரணம்: ${esc(o.declineReason || 'தற்போது பிஸி')}</div>` : ''}
           <div style="margin-top:6px;"><strong>வாடிக்கையாளர் கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>
+          ${o.chartPhotoData ? `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #CBD5E1;"><div style="font-size:12px;font-weight:800;color:var(--maroon);margin-bottom:5px;">📷 இணைக்கப்பட்ட ஜாதகப் படம் (தட்டிப் பெரிதாக்கவும்):</div><img src="${o.chartPhotoData}" onclick="openPhotoLightbox(this.src)" style="max-height:170px;border-radius:10px;border:1.5px solid #F59E0B;cursor:pointer;" alt="Horoscope" /></div>` : ''}
         </div>
 
         ${o.status !== 'delivered' && o.status !== 'cancelled' ? `
@@ -1834,6 +1931,7 @@
     }
 
     async function clearMasterVoiceNote(orderId) {
+      if (!confirm('இந்தக் குரல் பதிவை நீக்க வேண்டுமா?')) return;
       window._masterVoiceDraft = null;
       mjVoice.renderAudioPlayer(document.getElementById('detVoicePlayerWrap'), '', '', '');
       document.getElementById('detVoiceStatus').textContent = 'பதிவு நீக்கப்பட்டது';
@@ -1859,6 +1957,7 @@
     }
 
     async function sendBackToAstrologer(orderId) {
+      if (!confirm('ஆர்டர் ' + orderId + ' பலனைத் திருத்த ஜோதிடருக்குத் திருப்பி அனுப்பவா?')) return;
       await db.collection('desk_orders_public').doc(orderId).update({
         status: 'in_progress',
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1873,6 +1972,7 @@
       const o = state.publicOrders.find(x => x.id === orderId);
       const astro = state.astrologers.find(a => a.id === sel.value);
       if (!o || !astro) return;
+      if (!confirm('ஆர்டர் ' + orderId + '-ஐ ' + astro.name + ' அவர்களுக்கு மாற்ற வேண்டுமா?')) return;
       const pct = astro.sharePct || 60;
       const fee = Number(o.fee) || 0;
       const astAmt = Math.round((fee * pct) / 100);
@@ -1989,6 +2089,7 @@
     }
 
     async function markOrderDelivered(orderId) {
+      if (!confirm('ஆர்டர் ' + orderId + ' வாடிக்கையாளருக்கு வழங்கப்பட்டதாக (Delivered) உறுதி செய்யவா? (ஜோதிடர் பட்டுவாடா கணக்கில் சேரும்)')) return;
       const pred = document.getElementById('detPredText').value.trim();
       const rem = document.getElementById('detRemText').value.trim();
       if (scanForLeaks(pred + '\n' + rem).length) {
@@ -2105,6 +2206,7 @@
           <div class="order-actions">
             <button class="btn-sm btn-emerald" onclick="shareAstroCredentials('${esc(a.id)}')">📲 Portal Link &amp; PIN அனுப்பு</button>
             <button class="btn-sm btn-outline" onclick="openAstroModal('${esc(a.id)}')">✏️ திருத்து</button>
+            ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteAstrologer('${esc(a.id)}')">🗑️ ஜோதிடரை நீக்கு</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -2160,6 +2262,26 @@
       const portalUrl = location.href.replace(/[^/]*$/, 'astrologer.html');
       const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n🔗 உங்கள் பணித்தள இணைப்பு:\n${portalUrl}\n\n📱 உள்நுழைவு எண்: ${a.phone}\n🔑 ரகசிய PIN: ${a.pin}\n💰 உங்கள் பங்கு: ${a.sharePct || 60}% (ஞாயிறு தோறும் UPI பட்டுவாடா)\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
       window.open('https://wa.me/91' + a.phone + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    async function deleteAstrologer(astroId) {
+      if (state.currentRole !== 'owner') {
+        showToast('ஜோதிடரை நீக்கும் உரிமை உரிமையாளருக்கு மட்டுமே உள்ளது.');
+        return;
+      }
+      const a = state.astrologers.find(x => x.id === astroId);
+      if (!a) return;
+      const pendingAmt = state.publicOrders
+        .filter(o => o.astrologerId === astroId && o.status === 'delivered' && o.payoutStatus !== 'paid')
+        .reduce((s, o) => s + (Number(o.astrologerAmount) || 0), 0);
+      const warn = pendingAmt > 0 ? ('\n⚠️ எச்சரிக்கை: இவருக்கு ₹' + pendingAmt + ' நிலுவை பட்டுவாடா உள்ளது!') : '';
+      if (!confirm('ஜோதிடர் "' + a.name + '" (' + a.phone + ') அவர்களை ஜோதிடர் குழுவிலிருந்து நிரந்தரமாக நீக்க வேண்டுமா?' + warn + '\n\nநீக்கியவுடன் அவர் ஜோதிடர் ஆப்-இல் உள்நுழைய முடியாது.')) return;
+      try {
+        await db.collection('desk_astrologers').doc(astroId).delete();
+        showToast('🗑️ ஜோதிடர் ' + a.name + ' குழுவிலிருந்து நீக்கப்பட்டார்.');
+      } catch (e) {
+        showToast('நீக்குவதில் பிழை: ' + (e.message || e.code));
+      }
     }
 
     // WEEKLY SUNDAY PAYOUTS
@@ -2250,6 +2372,7 @@
       const total = unpaid.reduce((s, o) => s + (Number(o.astrologerAmount) || 0), 0);
       const utr = document.getElementById('payUtrInput').value.trim();
       if (!utr) { showToast('UTR / Reference எண்ணை உள்ளிடவும்'); return; }
+      if (!confirm(a.name + ' அவர்களுக்கு ₹' + total + ' (UTR: ' + utr + ') பட்டுவாடா செலுத்தியதாகப் பதிவு செய்யவா?')) return;
 
       const payoutId = 'PAY-' + Date.now();
       const batch = db.batch();
@@ -2343,7 +2466,7 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); } });
+      // handled cleanly by desk-updater.js
     }
   </script>
   <script src="./tanglish-engine.js"></script>

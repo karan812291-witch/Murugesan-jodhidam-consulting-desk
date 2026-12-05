@@ -213,7 +213,10 @@
             </div>
           </div>
         </div>
-        <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.18</span>
+        </div>
       </div>
     </header>
 
@@ -562,6 +565,7 @@
             <div>⏱️ காலக்கெடு: <strong>${esc(o.deadline || '24 மணி நேரம்')}</strong> • 💰 உங்கள் பங்கு: <strong style="color:var(--emerald);">₹${o.astrologerAmount || 0}</strong></div>
           </div>
           <div class="q-box"><strong>கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>
+          ${o.chartPhotoData ? `<div style="margin-top:10px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px;"><div style="font-size:12px;font-weight:800;color:var(--maroon);margin-bottom:6px;">📷 ஜாதகப் படம் (தட்டிப் பெரிதாக்கிப் பார்க்கவும்):</div><img src="${o.chartPhotoData}" onclick="openAstroPhotoLightbox(this.src)" style="max-height:175px;max-width:100%;border-radius:10px;border:1.5px solid #F59E0B;cursor:pointer;display:block;" alt="Horoscope" /></div>` : ''}
           ${o.consultationMode === 'call' ? `
           <div style="margin-top:10px;background:${o.callStatus === 'confirmed' ? '#ECFDF5' : '#EFF6FF'};border:1.5px solid ${o.callStatus === 'confirmed' ? '#6EE7B7' : '#93C5FD'};border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;">
             <div style="font-weight:800;color:${o.callStatus === 'confirmed' ? '#065F46' : '#1E40AF'};">📞 தொலைபேசி ஆலோசனை (Phone Call)</div>
@@ -612,6 +616,7 @@
     }
 
     async function acceptOrder(orderId) {
+      if (!confirm('ஆர்டர் ' + orderId + '-ஐ ஏற்றுக்கொள்கிறீர்களா?')) return;
       try {
         await db.collection('desk_orders_public').doc(orderId).update({
           status: 'accepted',
@@ -669,6 +674,7 @@
       const ap = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
       const t12 = String(h).padStart(2, '0') + ':' + p[1] + ' ' + ap;
+      if (!confirm('உங்கள் இலவச Call நேரம்: ' + d + ' • ' + t12 + ' — உரிமையாளருக்கு அனுப்பவா?')) return;
       try {
         await db.collection('desk_orders_public').doc(orderId).update({
           status: 'accepted',
@@ -685,6 +691,19 @@
       }
     }
 
+    function openAstroPhotoLightbox(src) {
+      let lb = document.getElementById('mjAstroPhotoLightbox');
+      if (!lb) {
+        lb = document.createElement('div');
+        lb.id = 'mjAstroPhotoLightbox';
+        lb.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
+        lb.innerHTML = '<button type="button" onclick="document.getElementById(\'mjAstroPhotoLightbox\').style.display=\'none\'" style="position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:none;background:#F59E0B;color:#1E293B;font-size:20px;font-weight:900;cursor:pointer;">✕</button><img id="mjAstroPhotoLightboxImg" style="max-width:96vw;max-height:86vh;border-radius:12px;border:2px solid #F59E0B;" />';
+        document.body.appendChild(lb);
+      }
+      document.getElementById('mjAstroPhotoLightboxImg').src = src;
+      lb.style.display = 'flex';
+    }
+
     function openWorkModal(orderId) {
       const o = myOrders.find(x => x.id === orderId);
       if (!o) return;
@@ -693,7 +712,7 @@
       document.getElementById('workSummary').innerHTML = `
         <strong>${esc(o.customerDisplayName)}</strong> (${esc(o.gender || '—')}) • <strong>${esc(o.service)}</strong><br/>
         📅 ${esc(o.dob)} | ⏰ ${esc(o.tob)} | 📍 ${esc(o.pob)}<br/>
-        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);"><strong>கேள்விகள்:</strong> ${esc(o.questions)}</div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);"><strong>கேள்விகள்:</strong> ${esc(o.questions)}</div>${o.chartPhotoData ? `<div style="margin-top:8px;"><img src="${o.chartPhotoData}" onclick="openAstroPhotoLightbox(this.src)" style="max-height:140px;border-radius:8px;border:1.5px solid #F59E0B;cursor:pointer;" alt="Horoscope" /> <span style="font-size:11px;color:var(--maroon);font-weight:700;">(தட்டிப் பெரிதாக்கவும்)</span></div>` : ''}
       `;
       document.getElementById('workPred').value = o.predictionText || '';
       document.getElementById('workRem').value = o.remediesText || '';
@@ -732,6 +751,7 @@
     }
 
     function clearAstroVoiceNote() {
+      if (!confirm('பதிவு செய்த குரல் பலனை நீக்க வேண்டுமா?')) return;
       window._astroVoiceDraft = null;
       mjVoice.renderAudioPlayer(document.getElementById('astroVoicePlayerWrap'), '', '', '');
       document.getElementById('astroVoiceStatus').textContent = 'பதிவு இல்லை';
@@ -760,6 +780,7 @@
       const rem = document.getElementById('workRem').value.trim();
       if (!pred && !(window._astroVoiceDraft && window._astroVoiceDraft.dataUrl)) { showToast('தயவுசெய்து ஜாதகப் பலன் எழுதவும் அல்லது குரல் பதிவு செய்யவும்'); return; }
       if (!checkPolicyGuard()) { showToast('தனிப்பட்ட எண்/இணைப்பை நீக்கிய பின் சமர்ப்பிக்கவும்'); return; }
+      if (!confirm('பலன் முழுமையாக உள்ளதா? உரிமையாளர் சரிபார்ப்புக்கு அனுப்பவா?')) return;
 
       await db.collection('desk_orders_public').doc(activeOrderId).update({
         status: 'review',
@@ -785,6 +806,11 @@
         enterWorkspace();
         // Silent background check ONLY to refresh sharePct or detect if Owner paused account
         db.collection('desk_astrologers').doc(saved.profile.id).get().then((doc) => {
+          if (!doc.exists) {
+            localStorage.removeItem(SESSION_KEY);
+            location.reload();
+            return;
+          }
           if (doc.exists) {
             const fresh = { id: doc.id, ...doc.data() };
             if (fresh.active === false) {
@@ -826,7 +852,7 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__swReloaded) { window.__swReloaded = true; location.reload(); } });
+      // handled cleanly by desk-updater.js
     }
   </script>
   <script src="./tanglish-engine.js"></script>
