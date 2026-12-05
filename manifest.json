@@ -1,7 +1,7 @@
 {
-  "id": "/Murugesan-jodhidam-/index.html",
-  "name": "முருகேசன் ஜோதிடம்",
-  "short_name": "முருகேசன் ஜோதிடம்",
+  "id": "/Murugesan-jodhidam-manual-calculation-/index.html",
+  "name": "முருகேசன் ஜோதிடம் — கைக்கணக்கு",
+  "short_name": "கைக்கணக்கு ஜோதிடம்",
   "description": "அசல் 28 நம்பர் பாம்பு பஞ்சாங்க ஜாதகக் கணிப்பு",
   "lang": "ta",
   "dir": "ltr",
@@ -23,8 +23,8 @@
     }
   },
   "orientation": "portrait",
-  "background_color": "#2a040b",
-  "theme_color": "#6b0f22",
+  "background_color": "#091224",
+  "theme_color": "#0f172a",
   "categories": [
     "lifestyle",
     "utilities"
@@ -149,8 +149,8 @@
   },
   "widgets": [
     {
-      "name": "முருகேசன் ஆப்",
-      "short_name": "முருகேசன் ஆப்",
+      "name": "கைக்கணக்கு ஆப்",
+      "short_name": "கைக்கணக்கு ஆப்",
       "description": "அசல் 28 நம்பர் பாம்பு பஞ்சாங்க ஜாதகக் கணிப்பு",
       "tag": "mj-widget",
       "ms_ac_template": "./index.html",
