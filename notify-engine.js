@@ -143,7 +143,7 @@
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       if (typeof firebase === 'undefined' || !firebase.messaging) return;
-      const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+      const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './firebase-cloud-messaging-push-scope' });
       const messaging = firebase.messaging();
       const token = await messaging.getToken({ vapidKey: MJ_VAPID_KEY, serviceWorkerRegistration: reg });
       if (token && userId) {
