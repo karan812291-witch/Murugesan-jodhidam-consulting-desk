@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Tamper-Proof Owner Audit Log (v1.38)
+   Murugesan Consulting Desk — Tamper-Proof Owner Audit Log (v1.39)
    Append-only log in desk_audit_logs (Readable ONLY by Owner; zero edit/delete)
    ============================================================================ */
 (function () {

@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Astrologer Interactive Profile (Insta/FB Style) v1.38
+   Murugesan Consulting Desk — Astrologer Interactive Profile (Insta/FB Style) v1.39
    Cover Themes, Circular DP Auto-Compress, Availability Toggle, Bio, Specialties
    ============================================================================ */
 (function () {

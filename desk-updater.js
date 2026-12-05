@@ -1,10 +1,10 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Clean Version-Checked Live Updater (v1.38)
+   Murugesan Consulting Desk — Clean Version-Checked Live Updater (v1.39)
    Shows "🔄 புதுப்பி (Update)" ONLY when GitHub version.json > local APP_VERSION
    ============================================================================ */
 (function () {
   if (window.mjDeskUpdater) return;
-  const LOCAL_VER = "v1.38";
+  const LOCAL_VER = "v1.39";
 
   function ensureUpdateBar(newVer) {
     let bar = document.getElementById('mjDeskUpdateBar');

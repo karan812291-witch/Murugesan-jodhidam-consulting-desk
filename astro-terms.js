@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Astrologer Mandatory Terms & Conditions Gate (v1.38)
+   Murugesan Consulting Desk — Astrologer Mandatory Terms & Conditions Gate (v1.39)
    Non-dismissible acceptance gate on first login with timestamped Firestore proof
    ============================================================================ */
 (function () {

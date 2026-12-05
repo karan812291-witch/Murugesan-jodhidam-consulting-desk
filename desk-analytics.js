@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Social Media & Astrologer Trust Analytics (v1.38)
+   Murugesan Consulting Desk — Social Media & Astrologer Trust Analytics (v1.39)
    Pure-SVG Donut Chart, Bar Graph, 7-Day Trend, Astrologer Ranking & Trust Score
    ============================================================================ */
 (function () {

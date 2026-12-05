@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Dynamic Office & Partner Settings (v1.38)
+   Murugesan Consulting Desk — Dynamic Office & Partner Settings (v1.39)
    Password-Protected (Default: 81229102@change) + Owner Email Reset
    ============================================================================ */
 (function () {
