@@ -436,7 +436,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.18</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.20</span>
         </div>
       </div>
     </header>
@@ -505,14 +505,20 @@
           <button type="button" class="btn-sm btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="clearDateTimeFilter()">✕ அழி</button>
         </div>
 
+        <div id="urgentAttentionBar" style="display:none;background:linear-gradient(135deg,#FEF2F2,#FFFBEB);border:1.5px solid #F59E0B;border-radius:12px;padding:9px 12px;margin-bottom:10px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span id="urgentAttentionText" style="font-weight:800;color:#991B1B;">🔥 உடனடி கவனம் தேவை!</span>
+          <button type="button" class="btn-sm btn-danger" style="padding:5px 10px;font-size:11.5px;" onclick="setOrderFilter('urgent', document.querySelector('#orderFilterRow [data-st=urgent]'))">👀 உடனே பார்</button>
+        </div>
         <div class="filter-row" id="orderFilterRow">
+          <button class="chip" data-st="urgent" onclick="setOrderFilter('urgent', this)" style="border-color:#F59E0B;">🔥 உடனடி கவனம் (<span id="fc_urgent">0</span>)</button>
+          <button class="chip" data-st="review" onclick="setOrderFilter('review', this)">1. 🔍 சரிபார்ப்பு (<span id="fc_review">0</span>)</button>
+          <button class="chip" data-st="declined" onclick="setOrderFilter('declined', this)">2. ⚠️ மறுக்கப்பட்டது (<span id="fc_declined">0</span>)</button>
+          <button class="chip" data-st="call_proposed" onclick="setOrderFilter('call_proposed', this)">3. 📞 Call உறுதி (<span id="fc_call_proposed">0</span>)</button>
+          <button class="chip" data-st="assigned" onclick="setOrderFilter('assigned', this)">4. 🆕 ஏற்பு நிலுவை (<span id="fc_assigned">0</span>)</button>
+          <button class="chip" data-st="accepted" onclick="setOrderFilter('accepted', this)">5. 👍 ஏற்றுக்கொண்டவை (<span id="fc_accepted">0</span>)</button>
+          <button class="chip" data-st="in_progress" onclick="setOrderFilter('in_progress', this)">6. ⏳ தயாராகிறது (<span id="fc_in_progress">0</span>)</button>
+          <button class="chip" data-st="delivered" onclick="setOrderFilter('delivered', this)">7. ✅ வழங்கப்பட்டது (<span id="fc_delivered">0</span>)</button>
           <button class="chip active" data-st="all" onclick="setOrderFilter('all', this)">அனைத்தும் (<span id="fc_all">0</span>)</button>
-          <button class="chip" data-st="review" onclick="setOrderFilter('review', this)">🔍 சரிபார்ப்பு (<span id="fc_review">0</span>)</button>
-          <button class="chip" data-st="declined" onclick="setOrderFilter('declined', this)">⚠️ மறுக்கப்பட்டது (<span id="fc_declined">0</span>)</button>
-          <button class="chip" data-st="assigned" onclick="setOrderFilter('assigned', this)">🆕 ஏற்பு நிலுவை (<span id="fc_assigned">0</span>)</button>
-          <button class="chip" data-st="accepted" onclick="setOrderFilter('accepted', this)">👍 ஏற்றுக்கொண்டவை (<span id="fc_accepted">0</span>)</button>
-          <button class="chip" data-st="in_progress" onclick="setOrderFilter('in_progress', this)">⏳ தயாராகிறது (<span id="fc_in_progress">0</span>)</button>
-          <button class="chip" data-st="delivered" onclick="setOrderFilter('delivered', this)">✅ வழங்கப்பட்டது (<span id="fc_delivered">0</span>)</button>
           <button class="chip" data-st="cancelled" onclick="setOrderFilter('cancelled', this)">❌ ரத்து (<span id="fc_cancelled">0</span>)</button>
           <button class="chip" data-st="deleted" onclick="setOrderFilter('deleted', this)">🗑️ நீக்கப்பட்டவை (<span id="fc_deleted">0</span>)</button>
         </div>
@@ -1330,10 +1336,25 @@
       document.getElementById('kpiOwnerEarned').textContent = '₹' + ownerEarned.toLocaleString('en-IN');
       document.getElementById('kpiGrossSub').textContent = 'மொத்த வசூல்: ₹' + gross.toLocaleString('en-IN');
       document.getElementById('kpiPendingPayout').textContent = '₹' + pendingPayout.toLocaleString('en-IN');
-      const counts = { all: state.publicOrders.length, review: 0, declined: 0, assigned: 0, accepted: 0, in_progress: 0, delivered: 0, cancelled: 0 };
-      state.publicOrders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
+      const counts = { all: state.publicOrders.length, urgent: 0, review: 0, declined: 0, call_proposed: 0, assigned: 0, accepted: 0, in_progress: 0, delivered: 0, cancelled: 0 };
+      state.publicOrders.forEach(o => {
+        if (counts[o.status] !== undefined) counts[o.status]++;
+        const isCallProp = o.consultationMode === 'call' && o.callStatus === 'proposed';
+        if (isCallProp) counts.call_proposed++;
+        if (o.status === 'review' || o.status === 'declined' || isCallProp || o.deleteRequestStatus === 'rejected') counts.urgent++;
+      });
       const delCnt = Object.values(state.privateVault || {}).filter(v => v && v.isDeleted === true).length;
       counts.deleted = delCnt;
+      const uBar = document.getElementById('urgentAttentionBar');
+      const uTxt = document.getElementById('urgentAttentionText');
+      if (uBar && uTxt) {
+        if (counts.urgent > 0) {
+          uBar.style.display = 'flex';
+          uTxt.textContent = '🔥 உடனடி கவனம் தேவை (' + counts.urgent + '): சரிபார்ப்பு ' + counts.review + ' • மறுப்பு ' + counts.declined + ' • Call உறுதி ' + counts.call_proposed;
+        } else {
+          uBar.style.display = 'none';
+        }
+      }
       Object.keys(counts).forEach(k => {
         const el = document.getElementById('fc_' + k);
         if (el) el.textContent = counts[k];
@@ -1396,7 +1417,14 @@
       const sourceList = state.orderFilter === 'deleted' ? deletedList : state.publicOrders;
 
       const filtered = sourceList.filter(o => {
-        if (state.orderFilter !== 'all' && state.orderFilter !== 'deleted' && o.status !== state.orderFilter) return false;
+        if (state.orderFilter === 'urgent') {
+          const isUrg = (o.status === 'review' || o.status === 'declined' || (o.consultationMode === 'call' && o.callStatus === 'proposed') || o.deleteRequestStatus === 'rejected');
+          if (!isUrg) return false;
+        } else if (state.orderFilter === 'call_proposed') {
+          if (!(o.consultationMode === 'call' && o.callStatus === 'proposed')) return false;
+        } else if (state.orderFilter !== 'all' && state.orderFilter !== 'deleted' && o.status !== state.orderFilter) {
+          return false;
+        }
         const priv = state.privateVault[o.id] || {};
         if (fDate) {
           const createdD = _toLocalDateStr(o.createdAt || o.createdAtIso || priv.createdAt);
@@ -1415,6 +1443,23 @@
         const phoneClean = String(priv.customerPhone || '').replace(/\D/g, '');
         const hay = [o.id, o.customerDisplayName, priv.customerFullName, priv.customerPhone, o.astrologerName, o.service].join(' ').toLowerCase();
         return hay.includes(qRaw) || (qDigits.length >= 3 && phoneClean.includes(qDigits));
+      });
+
+      const _prioRank = (o) => {
+        if (o.status === 'review') return 1;
+        if (o.status === 'declined') return 2;
+        if (o.consultationMode === 'call' && o.callStatus === 'proposed') return 3;
+        if (o.status === 'assigned') return 4;
+        if (o.status === 'accepted' || o.status === 'in_progress') return 5;
+        if (o.status === 'delivered') return 6;
+        return 7;
+      };
+      filtered.sort((a, b) => {
+        const dp = _prioRank(a) - _prioRank(b);
+        if (dp !== 0) return dp;
+        const ta = (a.createdAt && a.createdAt.seconds) || 0;
+        const tb = (b.createdAt && b.createdAt.seconds) || 0;
+        return tb - ta;
       });
 
       if (!filtered.length) {
@@ -1449,7 +1494,7 @@
               </div>
               <div class="meta-row" style="margin-top:6px;">
                 <span>👳 ஜோதிடர்: <strong style="color:var(--slate);">${esc(o.astrologerName || 'ஒதுக்கப்படவில்லை')}</strong></span>
-                <span>⏱️ ${esc(o.deadline || '24 மணி நேரம்')}</span>
+                <span>⏱️ ${esc(o.deadline || '24 மணி நேரம்')}</span>${(['assigned','accepted','in_progress'].includes(o.status) && o.createdAt && o.createdAt.toDate && ((Date.now() - o.createdAt.toDate().getTime()) / 3600000) >= _getDeadlineHours(o.deadline)) ? `<span style="color:#DC2626;font-weight:800;">🚨 காலக்கெடு தாமதம்!</span>` : ''}
                 ${o.acceptedAt ? `<span style="color:#0369A1;font-weight:700;">👍 ஏற்பு: ${esc(o.acceptedByName || o.astrologerName)} (${fmtDate(o.acceptedAt)})</span>` : ''}
                 ${o.status === 'declined' ? `<span style="color:#DC2626;font-weight:700;">⚠️ காரணம்: ${esc(o.declineReason || 'பிஸி')}</span>` : ''}
                 ${o.paymentStatus === 'pending' ? `<span style="color:#D97706;font-weight:700;">⏳ கட்டணம் நிலுவை</span>` : ''}
@@ -1475,6 +1520,7 @@
               ${o.status === 'review' ? '🔍 சரிபார்த்து அனுப்பு' : '👁️ விவரம் &amp; நடவடிக்கை'}
             </button>
             <button class="btn-sm btn-outline" onclick="alertAstrologerWhatsApp('${esc(o.id)}')">📲 ஜோதிடருக்கு Alert</button>
+            ${o.paymentStatus === 'pending' && o.status !== 'cancelled' ? `<button class="btn-sm btn-gold" onclick="markOrderPaid('${esc(o.id)}')">💰 Paid குறி</button>` : ''}
             ${o.status === 'delivered' ? `<button class="btn-sm btn-emerald" onclick="printBrandedReport('${esc(o.id)}')">📄 PDF அறிக்கை</button>` : ''}
             ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நீக்கு</button>` : ''}`}
           </div>
@@ -1559,6 +1605,82 @@
       document.getElementById('mjPhotoLightboxImg').src = src;
       lb.style.display = 'flex';
     }
+
+
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.20)
+    function _getDeadlineHours(dlStr) {
+      const s = String(dlStr || '');
+      if (s.includes('4 மணி')) return 4;
+      if (s.includes('12 மணி')) return 12;
+      if (s.includes('48 மணி')) return 48;
+      return 24;
+    }
+
+    function runSmartPriorityReminders() {
+      if (!state.publicOrders || !state.publicOrders.length) return;
+      if (!window.mjNotify || !mjNotify.pushRemote) return;
+      const now = Date.now();
+      const sentKey = 'mj_desk_auto_rem_log_v1';
+      let sentLog = {};
+      try { sentLog = JSON.parse(localStorage.getItem(sentKey) || '{}'); } catch (e) {}
+      let changed = false;
+
+      state.publicOrders.forEach(o => {
+        if (!o || !o.astrologerId || ['delivered', 'cancelled', 'review'].includes(o.status)) return;
+        const createdMs = (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate().getTime() : 0;
+        if (!createdMs) return;
+        const elapsedHrs = (now - createdMs) / (3600 * 1000);
+        const dlHrs = _getDeadlineHours(o.deadline);
+        const astroUrl = location.href.replace(/[^/]*$/, 'astrologer.html');
+        const astroIcon = location.href.replace(/[^/]*$/, 'icon-astro-192.png');
+
+        // 1. Unaccepted reminder: 30m for 4h urgent, 2h for normal orders
+        const acceptThresholdHrs = dlHrs <= 4 ? 0.5 : 2;
+        if (o.status === 'assigned' && elapsedHrs >= acceptThresholdHrs && !sentLog[o.id + '_acc']) {
+          sentLog[o.id + '_acc'] = now; changed = true;
+          mjNotify.pushRemote({
+            targetRole: 'desk_astrologer',
+            targetUserId: o.astrologerId,
+            title: dlHrs <= 4 ? '🔴 அவசர ஆர்டர் — உடனே ஏற்கவும்!' : '🔔 நினைவூட்டல்: புதிய ஆர்டர் காத்திருக்கிறது',
+            body: `ஆர்டர் ${o.id} (${o.service}) இன்னும் ஏற்கப்படவில்லை. காலக்கெடு: ${o.deadline}`,
+            url: astroUrl, icon: astroIcon
+          });
+        }
+
+        // 2. 75% Deadline approaching reminder for accepted / in_progress orders
+        if (['accepted', 'in_progress'].includes(o.status) && elapsedHrs >= dlHrs * 0.75 && elapsedHrs < dlHrs && !sentLog[o.id + '_75']) {
+          sentLog[o.id + '_75'] = now; changed = true;
+          mjNotify.pushRemote({
+            targetRole: 'desk_astrologer',
+            targetUserId: o.astrologerId,
+            title: '⏰ காலக்கெடு நெருங்குகிறது!',
+            body: `ஆர்டர் ${o.id} (${o.service}) — பலனை விரைவில் சமர்ப்பிக்கவும் (${o.deadline}).`,
+            url: astroUrl, icon: astroIcon
+          });
+        }
+
+        // 3. Overdue (>100% deadline) urgent alert to BOTH Astrologer & Owner
+        if (['assigned', 'accepted', 'in_progress'].includes(o.status) && elapsedHrs >= dlHrs && !sentLog[o.id + '_over']) {
+          sentLog[o.id + '_over'] = now; changed = true;
+          mjNotify.pushRemote({
+            targetRole: 'desk_astrologer',
+            targetUserId: o.astrologerId,
+            title: '🚨 காலக்கெடு தாண்டியது (Overdue)!',
+            body: `ஆர்டர் ${o.id} (${o.service}) காலக்கெடு முடிந்துவிட்டது — உடனடியாகப் பலன் சமர்ப்பிக்கவும்.`,
+            url: astroUrl, icon: astroIcon
+          });
+          if (window.mjNotify && mjNotify.send) {
+            mjNotify.send('🚨 ஆர்டர் தாமதம் (Overdue)', `ஆர்டர் ${o.id} (${o.astrologerName}) காலக்கெடு (${o.deadline}) தாண்டிவிட்டது!`, './icon-master-192.png', 'over-' + o.id);
+          }
+        }
+      });
+
+      if (changed) {
+        try { localStorage.setItem(sentKey, JSON.stringify(sentLog)); } catch (e) {}
+      }
+    }
+    setInterval(runSmartPriorityReminders, 5 * 60 * 1000);
+    setTimeout(runSmartPriorityReminders, 8000);
 
     function openNewOrderModal() {
       const sel = document.getElementById('ordAstroSelect');
@@ -1788,6 +1910,7 @@
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
             ${priv.customerPhone ? `<a class="btn-sm btn-outline" style="text-decoration:none;" href="tel:+91${esc(priv.customerPhone)}">📞 அழை</a>` : ''}
             <button class="btn-sm btn-outline" onclick="alertAstrologerWhatsApp('${esc(o.id)}')">📲 ஜோதிடருக்கு நினைவூட்டு</button>
+            ${o.paymentStatus === 'pending' ? `<button class="btn-sm btn-emerald" onclick="markOrderPaid('${esc(o.id)}')">💰 கட்டணம் Paid குறி (UTR)</button>` : ''}
           </div>
         </div>
 
@@ -1995,12 +2118,21 @@
     }
 
     async function markOrderPaid(orderId) {
-      await db.collection('desk_orders_public').doc(orderId).update({
+      const utr = prompt('வாடிக்கையாளர் கட்டணம் செலுத்திய UTR / Reference எண் (விருப்பம் — இல்லையென்றால் காலியாக விட்டு OK கொடுக்கவும்):', '');
+      if (utr === null) return;
+      const batch = db.batch();
+      batch.update(db.collection('desk_orders_public').doc(orderId), {
         paymentStatus: 'paid',
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      showToast('💰 கட்டணம் பெறப்பட்டதாக (Paid) குறிக்கப்பட்டது!');
-      setTimeout(() => openOrderDetail(orderId), 250);
+      if (utr.trim()) {
+        batch.set(db.collection('desk_orders_private').doc(orderId), {
+          paymentRef: utr.trim()
+        }, { merge: true });
+      }
+      await batch.commit();
+      showToast('💰 கட்டணம் Paid என மாற்றப்பட்டு UTR பதிவானது!');
+      if (state.activeOrderId === orderId) setTimeout(() => openOrderDetail(orderId), 250);
     }
 
     async function cancelOrder(orderId) {
