@@ -489,12 +489,18 @@
           1️⃣ <strong>＋ புதிய ஆர்டர்</strong> பதிவு → 2️⃣ ஜோதிடர் <strong>ஏற்பு / Call நேரம்</strong> → 3️⃣ <strong>பலன் சரிபார்ப்பு</strong> (Anti-Leak) → 4️⃣ <strong>WhatsApp / PDF</strong> அனுப்பி <strong>ஞாயிறு பட்டுவாடா</strong>.
         </div>
 
-        <div class="toolbar">
+        <div class="toolbar" style="margin-bottom:8px;">
           <div class="search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="orderSearch" placeholder="ஆர்டர் எண், வாடிக்கையாளர் பெயர், எண், ஜோதிடர் தேடு..." oninput="renderOrders()" />
+            <input type="text" id="orderSearch" placeholder="📞 வாடிக்கையாளர் எண், பெயர், ஆர்டர் எண், ஜோதிடர் தேடு..." oninput="renderOrders()" />
           </div>
-          <button class="btn-sm btn-outline" onclick="exportOrdersCSV()">📥 CSV ஏற்றுமதி</button>
+          <button class="btn-sm btn-outline" onclick="exportOrdersCSV()">📥 CSV</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:12px;">
+          <span style="font-size:11.5px;font-weight:800;color:var(--maroon);">📅 தேதி / நேரம் தேடல்:</span>
+          <input type="date" id="orderFilterDate" onchange="renderOrders()" style="flex:1;min-width:130px;padding:6px 8px;border-radius:8px;border:1.5px solid #CBD5E1;font-size:12.5px;background:#F8FAFC;" />
+          <input type="time" id="orderFilterTime" onchange="renderOrders()" style="width:112px;padding:6px 8px;border-radius:8px;border:1.5px solid #CBD5E1;font-size:12.5px;background:#F8FAFC;" />
+          <button type="button" class="btn-sm btn-outline" style="padding:6px 10px;font-size:11.5px;" onclick="clearDateTimeFilter()">✕ அழி</button>
         </div>
 
         <div class="filter-row" id="orderFilterRow">
@@ -506,6 +512,7 @@
           <button class="chip" data-st="in_progress" onclick="setOrderFilter('in_progress', this)">⏳ தயாராகிறது (<span id="fc_in_progress">0</span>)</button>
           <button class="chip" data-st="delivered" onclick="setOrderFilter('delivered', this)">✅ வழங்கப்பட்டது (<span id="fc_delivered">0</span>)</button>
           <button class="chip" data-st="cancelled" onclick="setOrderFilter('cancelled', this)">❌ ரத்து (<span id="fc_cancelled">0</span>)</button>
+          <button class="chip" data-st="deleted" onclick="setOrderFilter('deleted', this)">🗑️ நீக்கப்பட்டவை (<span id="fc_deleted">0</span>)</button>
         </div>
 
         <div id="ordersList" class="card-list"></div>
@@ -1089,12 +1096,21 @@
               }
             });
           }
-          // Auto-delete orders that Astrologer has confirmed (OK) for removal!
+          // Auto-delete orders that Astrologer has confirmed (OK) for removal (keep private archive for Master Date/Phone search!)
           if (state.currentRole === 'owner') {
             nextOrders.filter(o => o.deleteRequestStatus === 'approved').forEach(o => {
               const b = db.batch();
               b.delete(db.collection('desk_orders_public').doc(o.id));
-              b.delete(db.collection('desk_orders_private').doc(o.id));
+              b.set(db.collection('desk_orders_private').doc(o.id), {
+                isDeleted: true,
+                deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                archivedOrder: {
+                  id: o.id, service: o.service || '', dob: o.dob || '', tob: o.tob || '', pob: o.pob || '',
+                  astrologerName: o.astrologerName || '', fee: o.fee || 0, ownerAmount: o.ownerAmount || 0,
+                  astrologerAmount: o.astrologerAmount || 0, status: 'deleted',
+                  createdAtIso: (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate().toISOString() : new Date().toISOString()
+                }
+              }, { merge: true });
               b.commit().then(() => {
                 if (window.mjNotify) mjNotify.send('🗑️ இரு ஆப்களிலிருந்தும் நீக்கப்பட்டது', `${o.astrologerName || 'ஜோதிடர்'} ஒப்புதலுடன் ஆர்டர் ${o.id} நீக்கப்பட்டது.`, './icon-master-192.png', 'dok-' + o.id);
               }).catch(() => {});
@@ -1299,6 +1315,8 @@
       document.getElementById('kpiPendingPayout').textContent = '₹' + pendingPayout.toLocaleString('en-IN');
       const counts = { all: state.publicOrders.length, review: 0, declined: 0, assigned: 0, accepted: 0, in_progress: 0, delivered: 0, cancelled: 0 };
       state.publicOrders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
+      const delCnt = Object.values(state.privateVault || {}).filter(v => v && v.isDeleted === true).length;
+      counts.deleted = delCnt;
       Object.keys(counts).forEach(k => {
         const el = document.getElementById('fc_' + k);
         if (el) el.textContent = counts[k];
@@ -1313,15 +1331,73 @@
       renderOrders();
     }
 
+    function clearDateTimeFilter() {
+      const fd = document.getElementById('orderFilterDate');
+      const ft = document.getElementById('orderFilterTime');
+      if (fd) fd.value = '';
+      if (ft) ft.value = '';
+      renderOrders();
+    }
+
+    function _toLocalDateStr(tsOrIso) {
+      if (!tsOrIso) return '';
+      const d = tsOrIso.toDate ? tsOrIso.toDate() : new Date(tsOrIso);
+      if (isNaN(d.getTime())) return '';
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function _toLocalTime24(tsOrIso) {
+      if (!tsOrIso) return '';
+      const d = tsOrIso.toDate ? tsOrIso.toDate() : new Date(tsOrIso);
+      if (isNaN(d.getTime())) return '';
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    async function purgeDeletedArchive(orderId) {
+      if (state.currentRole !== 'owner') return;
+      if (!confirm('நீக்கப்பட்ட ஆர்டர் ' + orderId + ' பதிவை நிரந்தரமாக அழிக்கவா?')) return;
+      await db.collection('desk_orders_private').doc(orderId).delete();
+      showToast('🗑️ பதிவு முழுமையாக அழிக்கப்பட்டது');
+    }
+
     function renderOrders() {
-      const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
+      const qRaw = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
+      const qDigits = qRaw.replace(/\D/g, '');
+      const fDate = (document.getElementById('orderFilterDate') && document.getElementById('orderFilterDate').value) || '';
+      const fTime = (document.getElementById('orderFilterTime') && document.getElementById('orderFilterTime').value) || '';
       const box = document.getElementById('ordersList');
-      const filtered = state.publicOrders.filter(o => {
-        if (state.orderFilter !== 'all' && o.status !== state.orderFilter) return false;
-        if (!q) return true;
+
+      // Build deleted archive list when 'deleted' filter is selected OR when searching by phone/date
+      const deletedList = Object.keys(state.privateVault || {})
+        .filter(id => state.privateVault[id] && state.privateVault[id].isDeleted === true)
+        .map(id => {
+          const p = state.privateVault[id];
+          const a = p.archivedOrder || {};
+          return Object.assign({ id, status: 'deleted', customerDisplayName: p.customerFullName || id, createdAt: p.deletedAt || a.createdAtIso }, a, { _isDeletedArchive: true });
+        });
+
+      const sourceList = state.orderFilter === 'deleted' ? deletedList : state.publicOrders;
+
+      const filtered = sourceList.filter(o => {
+        if (state.orderFilter !== 'all' && state.orderFilter !== 'deleted' && o.status !== state.orderFilter) return false;
         const priv = state.privateVault[o.id] || {};
+        if (fDate) {
+          const createdD = _toLocalDateStr(o.createdAt || o.createdAtIso || priv.createdAt);
+          const delD = _toLocalDateStr(priv.deletedAt);
+          const matchDate = (createdD === fDate) || (delD === fDate) || (o.dob === fDate) || (o.customerCallDate === fDate) || (o.confirmedCallDate === fDate);
+          if (!matchDate) return false;
+        }
+        if (fTime) {
+          const hrPrefix = fTime.slice(0, 2) + ':';
+          const createdT = _toLocalTime24(o.createdAt || o.createdAtIso || priv.createdAt);
+          const delT = _toLocalTime24(priv.deletedAt);
+          const matchTime = createdT.startsWith(hrPrefix) || delT.startsWith(hrPrefix) || String(o.tob || '').includes(fTime) || String(o.customerCallTime || '').includes(formatTime12h(fTime).slice(0, 2));
+          if (!matchTime) return false;
+        }
+        if (!qRaw) return true;
+        const phoneClean = String(priv.customerPhone || '').replace(/\D/g, '');
         const hay = [o.id, o.customerDisplayName, priv.customerFullName, priv.customerPhone, o.astrologerName, o.service].join(' ').toLowerCase();
-        return hay.includes(q);
+        return hay.includes(qRaw) || (qDigits.length >= 3 && phoneClean.includes(qDigits));
       });
 
       if (!filtered.length) {
@@ -1334,7 +1410,7 @@
 
       box.innerHTML = filtered.map(o => {
         const priv = state.privateVault[o.id] || {};
-        const st = STATUS_MAP[o.status] || { label: o.status, cls: 'st-assigned' };
+        const st = o._isDeletedArchive ? { label: '🗑️ நீக்கப்பட்டது (Deleted)', cls: 'st-declined' } : (STATUS_MAP[o.status] || { label: o.status, cls: 'st-assigned' });
         const leaks = o.status === 'review' ? scanForLeaks((o.predictionText || '') + ' ' + (o.remediesText || '')) : [];
         return `<div class="order-card ${(o.status === 'review' || o.status === 'declined') ? 'needs-review' : ''}">
           <div class="order-head">
@@ -1377,12 +1453,13 @@
             </div>
           </div>
           <div class="order-actions">
+            ${o._isDeletedArchive ? `<span style="font-size:11.5px;color:var(--muted);">நீக்கிய நேரம்: ${fmtDate(priv.deletedAt)}</span>${state.currentRole === 'owner' ? `<button class="btn-sm btn-danger" onclick="purgeDeletedArchive('${esc(o.id)}')">🗑️ பதிவை முழுக்க அழி</button>` : ''}` : `
             <button class="btn-sm btn-primary" onclick="openOrderDetail('${esc(o.id)}')">
               ${o.status === 'review' ? '🔍 சரிபார்த்து அனுப்பு' : '👁️ விவரம் &amp; நடவடிக்கை'}
             </button>
             <button class="btn-sm btn-outline" onclick="alertAstrologerWhatsApp('${esc(o.id)}')">📲 ஜோதிடருக்கு Alert</button>
             ${o.status === 'delivered' ? `<button class="btn-sm btn-emerald" onclick="printBrandedReport('${esc(o.id)}')">📄 PDF அறிக்கை</button>` : ''}
-            ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நீக்கு</button>` : ''}
+            ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நீக்கு</button>` : ''}`}
           </div>
         </div>`;
       }).join('');
@@ -1871,10 +1948,19 @@
       try {
         const batch = db.batch();
         batch.delete(db.collection('desk_orders_public').doc(orderId));
-        batch.delete(db.collection('desk_orders_private').doc(orderId));
+        batch.set(db.collection('desk_orders_private').doc(orderId), {
+          isDeleted: true,
+          deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          archivedOrder: {
+            id: o.id, service: o.service || '', dob: o.dob || '', tob: o.tob || '', pob: o.pob || '',
+            astrologerName: o.astrologerName || '', fee: o.fee || 0, ownerAmount: o.ownerAmount || 0,
+            astrologerAmount: o.astrologerAmount || 0, status: 'deleted',
+            createdAtIso: (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate().toISOString() : new Date().toISOString()
+          }
+        }, { merge: true });
         await batch.commit();
         closeModal('modalOrderDetail');
-        showToast('🗑️ ஆர்டர் ' + orderId + ' இரு ஆப்களிலிருந்தும் நீக்கப்பட்டது!');
+        showToast('🗑️ ஆர்டர் ' + orderId + ' நீக்கப்பட்டது! ("நீக்கப்பட்டவை" பிரிவில் தேதி/எண் மூலம் தேடலாம்)');
       } catch (e) {
         showToast('நீக்குவதில் பிழை: ' + (e.message || e.code));
       }
