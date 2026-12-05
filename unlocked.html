@@ -3,35 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🔓 கட்டண சரிபார்ப்பு | முருகேசன் ஜோதிடம் — கைக்கணக்கு நண்பர் ஆப்</title>
+  <title>🔓 கட்டண சரிபார்ப்பு | முருகேசன் ஜோதிடம் — நண்பர் ஆப்</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#6b0f22" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-[#091224] via-[#13294b] to-[#070f1e] text-slate-900 flex items-center justify-center p-4">
-  <main class="w-full max-w-md bg-[#f8fbff] border-4 double border-[#1e3a5f] rounded-3xl shadow-2xl p-6 text-center space-y-4">
-    <div class="w-20 h-20 mx-auto rounded-full bg-sky-100 border-2 border-[#1e3a5f] p-1 shadow-lg overflow-hidden flex items-center justify-center">
-      <img src="./icon-192.png" alt="முருகேசன் ஜோதிடம் கைக்கணக்கு நண்பர் ஆப்" class="w-full h-full object-cover rounded-full" />
+<body class="min-h-screen bg-gradient-to-br from-[#2a040b] via-[#4a0815] to-[#1e0308] text-slate-900 flex items-center justify-center p-4">
+  <main class="w-full max-w-md bg-[#fffdf9] border-4 double border-[#8b1c1c] rounded-3xl shadow-2xl p-6 text-center space-y-4">
+    <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 border-2 border-[#8b1c1c] p-1 shadow-lg overflow-hidden flex items-center justify-center">
+      <img src="./icon-192.png" alt="முருகேசன் ஜோதிடம் நண்பர் ஆப்" class="w-full h-full object-cover rounded-full" />
     </div>
 
     <div>
-      <div class="inline-block px-3 py-0.5 rounded-full bg-sky-100 text-[#0f172a] text-xs font-extrabold border border-sky-300 mb-1">
-        🔐 கைக்கணக்கு நண்பர் ஆப் — கட்டண சரிபார்ப்பு
+      <div class="inline-block px-3 py-0.5 rounded-full bg-rose-100 text-[#8b1c1c] text-xs font-extrabold border border-rose-300 mb-1">
+        🔐 நண்பர் ஆப் — கட்டண சரிபார்ப்பு
       </div>
-      <h1 class="text-xl font-extrabold text-[#0f172a]">முருகேசன் ஜோதிடம்</h1>
+      <h1 class="text-xl font-extrabold text-[#7f1d1d]">முருகேசன் ஜோதிடம்</h1>
       <p class="text-xs font-bold text-slate-600">சங்கராபுரம், கள்ளக்குறிச்சி</p>
     </div>
 
-    <div id="unlockStatusCard" class="p-4 rounded-2xl bg-sky-50 border-2 border-[#13294b] space-y-2">
+    <div id="unlockStatusCard" class="p-4 rounded-2xl bg-amber-50 border-2 border-[#8b1c1c] space-y-2">
       <div id="unlockStatusIcon" class="text-3xl">⏳</div>
-      <h2 id="unlockStatusTitle" class="text-base font-extrabold text-[#0f172a]">கட்டண விவரம் சரிபார்க்கப்படுகிறது...</h2>
+      <h2 id="unlockStatusTitle" class="text-base font-extrabold text-[#7f1d1d]">கட்டண விவரம் சரிபார்க்கப்படுகிறது...</h2>
       <p id="unlockStatusDesc" class="text-xs font-bold text-slate-700">தயவுசெய்து சில விநாடிகள் காத்திருக்கவும்.</p>
       <div id="unlockPaymentIdBadge" class="hidden inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-400 font-mono text-xs font-black"></div>
     </div>
 
     <div id="unlockActions" class="space-y-2">
-      <a id="btnReturnToApp" href="./index.html" class="block w-full py-3 rounded-xl bg-gradient-to-r from-[#091224] via-[#13294b] to-[#1e3a5f] text-white font-extrabold text-sm shadow-lg border border-sky-400/60">
+      <a id="btnReturnToApp" href="./index.html" class="block w-full py-3 rounded-xl bg-gradient-to-r from-[#8b1c1c] via-[#b91c1c] to-[#8b1c1c] text-white font-extrabold text-sm shadow-lg">
         🏠 ஆப்பிற்குத் திரும்பு (Return to App)
       </a>
     </div>
@@ -72,7 +72,6 @@
       const btnReturn = document.getElementById("btnReturnToApp");
 
       if (!isValidPaymentId(paymentId)) {
-        // Block URL Direct Access Bypass!
         if (cardEl) cardEl.className = "p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 space-y-2";
         if (iconEl) iconEl.textContent = "⛔";
         if (titleEl) titleEl.textContent = "நேரடி அணுகல் தடைசெய்யப்பட்டது! (Direct Access Blocked)";
@@ -104,7 +103,7 @@
       if (cardEl) cardEl.className = "p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 space-y-2";
       if (iconEl) iconEl.textContent = "✅";
       if (titleEl) titleEl.textContent = "கட்டணம் வெற்றிகரமாக சரிபார்க்கப்பட்டது!";
-      if (descEl) descEl.textContent = "சில விநாடிகளில் கைக்கணக்கு நண்பர் ஆப்பிற்குத் திரும்பி தானாகத் திறக்கப்படும்...";
+      if (descEl) descEl.textContent = "சில விநாடிகளில் நண்பர் ஆப்பிற்குத் திரும்பி தானாகத் திறக்கப்படும்...";
       if (badgeEl) {
         badgeEl.textContent = "Payment ID: " + paymentId;
         badgeEl.classList.remove("hidden");
