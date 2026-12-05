@@ -1,0 +1,226 @@
+/* ============================================================================
+   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.24)
+   1-Tap Copy & WhatsApp Scripts for Owner & Managers
+   ============================================================================ */
+(function () {
+  if (window.mjPlaybook) return;
+
+  const CUSTOMER_SCRIPTS = {
+    trust: {
+      title: '🏛️ 1. நம்பிக்கை அறிமுகம் (ஏன் முருகேசன் ஜோதிடம்?)',
+      text: `🙏 வணக்கம்! முருகேசன் ஜோதிடம் தங்களை அன்புடன் வரவேற்கிறது.
+
+✨ ஏன் முருகேசன் ஜோதிடத்தைத் தேர்ந்தெடுக்கலாம்?
+• பாரம்பரிய வள்ளுவர் குல & அனுபவமிக்க ஜோதிடர்கள் குழுவின் துல்லியமான கணிப்பு.
+• அசல் 28-நம்பர் பாம்பு வாக்கியப் பஞ்சாங்கம் & கைக்கணக்கு அடிப்படையிலான துல்லிய தசா–புக்தி ஆய்வு.
+• அச்சமூட்டும் அல்லது தேவையற்ற செலவு வைக்கும் பரிகாரங்கள் இல்லை — எளிய, நம்பிக்கை தரும் நடைமுறை வழிகாட்டுதல் மட்டுமே.
+• 100% தனிப்பட்ட ரகசியக் காப்பு (உங்கள் ஜாதகம் & தொலைபேசி எண் முழுமையாகப் பாதுகாக்கப்படும்).
+• தெளிவான எழுத்து / குரல் பலன் அறிக்கை, Branded PDF, மற்றும் தேவைப்பட்டால் தொலைபேசி ஆலோசனை வசதி.
+
+📍 சங்கராபுரம், கள்ளக்குறிச்சி
+📞 அதிகாரப்பூர்வ தொடர்பு: 9789637343 (காலை 9:00 – இரவு 8:00)`
+    },
+    intake: {
+      title: '📋 2. வாடிக்கையாளரிடம் கேட்க வேண்டிய விவரங்கள்',
+      text: `🙏 உங்கள் ஜாதக ஆலோசனைக்குக் கீழ்க்கண்ட விவரங்களை அனுப்பி உதவுங்கள்:
+
+1️⃣ முழுப் பெயர் & பாலினம் (ஆண் / பெண்):
+2️⃣ பிறந்த தேதி (நாள் - மாதம் - வருடம்):
+3️⃣ பிறந்த நேரம் (காலை AM / மாலை PM தெளிவாக):
+4️⃣ பிறந்த ஊர் & மாவட்டம்:
+5️⃣ பழைய ஜாதகப் புத்தகம் இருந்தால் அதன் தெளிவான புகைப்படம் (விருப்பம்):
+6️⃣ விரும்பும் ஆலோசனை முறை (எழுத்து / குரல் பலன் அல்லது தொலைபேசி Call):
+7️⃣ நீங்கள் தெளிவு பெற விரும்பும் முக்கியக் கேள்விகள்:
+
+— முருகேசன் ஜோதிடம் (📞 9789637343)`
+    },
+    payment: {
+      title: '💳 3. கட்டண உறுதி & பலன் வழங்கும் காலக்கெடு',
+      text: `🙏 உங்கள் ஆலோசனை விவரங்கள் & கட்டணம் பாதுகாப்பாகப் பெறப்பட்டது!
+
+✅ உங்கள் ஜாதகம் எங்கள் அனுபவமிக்க பாரம்பரிய ஜோதிடர் குழுவிடம் ஒதுக்கப்பட்டுள்ளது.
+⏱️ 24 மணி நேரத்திற்குள் (தொலைபேசி ஆலோசனை எனில் உறுதி செய்யப்பட்ட நேரத்தில்) தெளிவான பலன் & வழிகாட்டுதல் வழங்கப்படும்.
+
+நன்றி!
+— முருகேசன் ஜோதிடம் (📞 9789637343)`
+    }
+  };
+
+  const CATEGORY_QUESTIONS = {
+    marriage: {
+      label: '💍 திருமணம் & பொருத்தம்',
+      text: `💍 திருமணப் பொருத்தம் / திருமணத் தடை குறித்த தொடர்புடைய கேள்விகள்:
+• மணமகள் & மணமகன் இருவரின் பிறந்த தேதி, நேரம், ஊர் உள்ளதா?
+• காதல் திருமணமா அல்லது பெற்றோர் நிச்சயிக்கும் திருமணமா?
+• திருமணம் தாமதமாகிறதா அல்லது வரன் அமைவதில் தடை உள்ளதா?
+• ஜாதகத்தில் செவ்வாய் / ராகு–கேது தோஷம் & தசா சந்திப்பு சரிபார்க்க வேண்டுமா?`
+    },
+    career: {
+      label: '💼 தொழில் & பணவரவு',
+      text: `💼 தொழில் / வேலை / நிதி குறித்த தொடர்புடைய கேள்விகள்:
+• தற்போது அரசு / தனியார் வேலையா அல்லது சொந்தத் தொழிலா?
+• வேலை மாற்றம், பதவி உயர்வு அல்லது வெளிநாட்டு வாய்ப்பு குறித்து அறிய வேண்டுமா?
+• புதிய தொழில் தொடங்கலாமா அல்லது கூட்டாளியுடன் சேரலாமா?
+• கடன் சுமை & பணவரவு உயரும் சுப காலம் எப்போது?`
+    },
+    vasthu: {
+      label: '🏠 வாஸ்து & வீடு',
+      text: `🏠 வாஸ்து / மனை / வீடு குறித்த தொடர்புடைய கேள்விகள்:
+• மனையின் நீளம் × அகலம் (அடி அளவு) என்ன?
+• வீடு / கடையின் தலைவாசல் எந்தத் திசையைப் பார்த்து உள்ளது?
+• புதிய வீடு கட்ட / மனை வாங்கச் சரியான காலம் & திசை பார்க்க வேண்டுமா?`
+    },
+    family: {
+      label: '👶 குழந்தை & கல்வி',
+      text: `👶 குழந்தை / கல்வி / குடும்பம் குறித்த தொடர்புடைய கேள்விகள்:
+• குழந்தையின் கல்வித் துறை தேர்வு (மருத்துவம் / பொறியியல் / அரசுத் தேர்வு) குறித்து அறிய வேண்டுமா?
+• புதிய குழந்தைக்கு நட்சத்திரப்படி அதிர்ஷ்டப் பெயர் எழுத்து வேண்டுமா?
+• குடும்ப ஒற்றுமை & ஆரோக்கிய நலன் குறித்த வழிகாட்டுதல் வேண்டுமா?`
+    }
+  };
+
+  const ASTROLOGER_SCRIPTS = {
+    pitch: {
+      title: '🤝 1. ஜோதிடருக்கு நம் குழு & ஆப் அறிமுகம்',
+      text: `🙏 வணக்கம் ஜோதிடர் அவர்களே!
+
+முருகேசன் ஜோதிடம் (பாரம்பரிய வள்ளுவர் குல ஜோதிடர்கள்) குழுவில் உங்களை அன்புடன் வரவேற்கிறோம்.
+
+✨ நம்மோடு இணைவதால் உங்களுக்குக் கிடைக்கும் நன்மைகள்:
+• சமூக வலைத்தள விளம்பரம் & வாடிக்கையாளர் சேகரிப்பை நாங்கள் முழுமையாகப் பார்த்துக்கொள்வோம் — நீங்கள் கணிப்பு & பலன் வழங்குவதில் மட்டும் கவனம் செலுத்தலாம்.
+• உங்கள் மொபைலில் உள்ள "MJ ஜோதிடர்" ஆப்-இல் பிறந்த விவரம், கேள்விகள் மற்றும் ஜாதகப் படம் நேரடியாக வரும்.
+• உங்களுக்கு வசதியான நேரத்தில் ஆர்டரை ஏற்றுக்கொள்ளலாம் (அல்லது பிஸியாக இருந்தால் திருப்பி அனுப்பலாம்).
+• வழங்கப்பட்ட அனைத்து ஆர்டர்களுக்கும் ஒப்புக்கொண்ட பங்கு ஒவ்வொரு ஞாயிற்றுக்கிழமையும் உங்கள் UPI-இல் ரசீதுடன் செலுத்தப்படும்.`
+    },
+    whyCommission: {
+      title: '💰 2. ஏன் நமது ஆப் வழியாக ஆலோசனை வழங்கி கமிஷன் பகிர வேண்டும்?',
+      text: `💡 ஏன் "முருகேசன் ஜோதிடம்" ஆப் மூலம் வாடிக்கையாளர்களுக்கு ஆலோசனை வழங்குவது உங்களுக்குப் பெரும் லாபம்?
+
+1️⃣ பூஜ்ஜிய விளம்பரச் செலவு (₹0 முதலீடு):
+Facebook, Instagram, YouTube விளம்பரங்கள், தினசரி பதிவுகள் & வாடிக்கையாளர் சேகரிப்புச் செலவு அனைத்தையும் நாங்களே ஏற்கிறோம். உங்களுக்கு ஒரு ரூபாய் கூட செலவில்லை!
+
+2️⃣ நேர விரயம் & பின்தொடர்தல் தொல்லை இல்லை:
+வாடிக்கையாளரிடம் பேசி கட்டணம் வசூலிப்பது, பிறந்த விவரம் & கேள்விகளைத் தொகுப்பது, Branded PDF தயாரித்து அனுப்புவது அனைத்தையும் எங்கள் அலுவலகக் குழு பார்த்துக்கொள்ளும் — நீங்கள் பலன் கணிப்பதில் மட்டும் கவனம் செலுத்தலாம்.
+
+3️⃣ 100% கட்டணப் பாதுகாப்பு (Guaranteed Payout):
+கட்டணம் வராமல் ஏமாறும் அபாயம் அறவே இல்லை. நீங்கள் முடித்த ஒவ்வொரு ஆர்டருக்கும் ஒப்புக்கொண்ட பங்கு ஒவ்வொரு ஞாயிறும் உங்கள் UPI-இல் ரசீதுடன் தவறாமல் வரும்.
+
+4️⃣ தனிப்பட்ட பாதுகாப்பு & நேர சுதந்திரம்:
+உங்கள் தனிப்பட்ட தொலைபேசி எண் வெளியில் பகிரப்படாது. தேவையற்ற / நள்ளிரவு அழைப்புகள் எதுவுமில்லை — உங்கள் இலவச நேரத்தில் மட்டும் ஆலோசனை வழங்கலாம்.
+
+5️⃣ கமிஷன் பகிர்வு — உங்களுக்கு 100% நிகர லாபம்:
+விளம்பரச் செலவு + வாடிக்கையாளர் சேவை + ஆப் & சர்வர் பராமரிப்பு + Branded PDF விநியோகம் ஆகியவற்றிற்கு மட்டுமே எங்கள் கமிஷன் பங்கு. மீதமுள்ள தொகை எந்தச் செலவும் இன்றி உங்களுக்கு முழுமையான நிகர வருமானம்!`
+    },
+    appFeatures: {
+      title: '✨ 3. MJ ஜோதிடர் ஆப்-இல் உள்ள முக்கிய வசதிகள் (App Features)',
+      text: `📲 "MJ ஜோதிடர்" ஆப்-இல் உங்களுக்காக உருவாக்கப்பட்டுள்ள சிறப்பு வசதிகள்:
+
+• 🔔 உடனடி மொபைல் Notification: ஆப் மூடியிருந்தாலும் புதிய ஆர்டர், Call உறுதி & ஞாயிறு பட்டுவாடா அலர்ட் உடனே வரும்.
+• ✅ சுய விருப்ப ஆர்டர் ஏற்பு: ஆர்டரைப் பார்த்து "✅ ஏற்றுக்கொள்" அல்லது நேரமில்லையெனில் "❌ இப்போது முடியாது" எனத் திருப்பி அனுப்பலாம்.
+• 🖼️ HD ஜாதகப் படம் & தனி கேள்விகள்: வாடிக்கையாளரின் பிறந்த விவரம், முக்கியக் கேள்விகள், கூடுதல் கேள்விகள் & ஜாதகப் புகைப்படம் (தட்டிப் பெரிதாக்கிப் பார்க்கலாம்) அனைத்தும் ஒரே திரையில்.
+• 🎙️ தமிழில் எளிதாகப் பலன் வழங்கும் கருவிகள்: "அ தமிழ்: ON" (ஆங்கிலத்தில் தட்டச்சு செய்தால் தமிழ் ஆகும்), "🎙️ பேசி எழுது" (Voice Typing), "🎤 3-நிமிட குரல் பதிவு" (Voice Note) & விரைவு பரிகார Chips.
+• 📞 தொலைபேசி ஆலோசனை நேரப் பதிவு: Call ஆர்டர்களுக்கு உங்கள் இலவச தேதி/நேரத்தை மட்டும் அனுப்பினால் போதும் — உரிமையாளர் Conference Call இணைப்பார்.
+• 💰 வெளிப்படையான பட்டுவாடா கணக்கு: வாராந்திர வருமானம், நிலுவைத் தொகை & ஞாயிறு UPI ரசீதுகள் அனைத்தையும் ஆப்-இலேயே எப்போதும் பார்க்கலாம்.
+• 🔄 ஒரு-தட்டு ஆப் புதுப்பிப்பு: புதிய வசதிகள் வந்தால் "புதுப்பி" பட்டனை அழுத்தினாலே உடனே Update ஆகிவிடும்.`
+    },
+    rules: {
+      title: '🛡️ 4. பாதுகாப்பு & தர விதிமுறைகள் சுருக்கம்',
+      text: `🛡️ முருகேசன் ஜோதிடம் — ஜோதிடர் குழு முக்கிய விதிமுறைகள்:
+
+1. வாடிக்கையாளரின் தொலைபேசி எண் அலுவலகப் பெட்டகத்தில் மட்டுமே பாதுகாக்கப்படும்.
+2. பலன் எழுதும்போது அல்லது குரல் பதிவில் உங்கள் தனிப்பட்ட போன் எண், UPI ID, WhatsApp இணைப்பு ஆகியவற்றை ஒருபோதும் சேர்க்கக் கூடாது.
+3. அச்சமூட்டும் அல்லது மூடநம்பிக்கை தூண்டும் வார்த்தைகளைத் தவிர்த்து, பாரம்பரிய ஜோதிட நெறிப்படி நம்பிக்கை தரும் பலன் & எளிய பரிகாரம் வழங்க வேண்டும்.
+4. வாடிக்கையாளர் தொலைபேசி ஆலோசனை கேட்டால் உங்கள் இலவச தேதி/நேரத்தை ஆப்-இல் அனுப்புங்கள் — உரிமையாளர் Conference Call மூலம் இணைப்பார்.`
+    },
+    howto: {
+      title: '📱 5. MJ ஜோதிடர் ஆப் பயன்படுத்தும் 5 எளிய படிகள்',
+      text: `📱 "MJ ஜோதிடர்" ஆப் பயன்படுத்தும் 5 எளிய படிகள்:
+
+1️⃣ உங்கள் 10-இலக்க எண் & 4-இலக்க PIN கொடுத்து ஒருமுறை உள்நுழையுங்கள் (நீங்கள் வெளியேறும் வரை logged-in ஆக இருக்கும்).
+2️⃣ புதிய ஆர்டர் வந்தவுடன் மொபைலில் Notification வரும் — ஆப் திறந்து "✅ ஆர்டரை ஏற்றுக்கொள்" (அல்லது பிஸி எனில் "❌ இப்போது முடியாது") அழுத்தவும்.
+3️⃣ பிறந்த விவரம், தொடர்புடைய கேள்விகள் & இணைக்கப்பட்ட ஜாதகப் படத்தைத் தட்டிப் பெரிதாக்கிப் பார்த்துக் கணிக்கவும்.
+4️⃣ "✍️ பலன் எழுது & சமர்ப்பி" அழுத்தி, "🎙️ பேசி எழுது" அல்லது "🎤 குரல் பதிவு" மூலம் பலன் & பரிகாரம் சேர்த்து உரிமையாளர் சரிபார்ப்புக்கு அனுப்பவும்.
+5️⃣ "💰 பட்டுவாடா" பிரிவில் உங்கள் வாராந்திர வருமானம் & ஞாயிறு UPI ரசீதுகளை எப்போது வேண்டுமானாலும் பார்க்கலாம்.`
+    }
+  };
+
+  let activeSubTab = 'customer';
+  let activeCat = 'marriage';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function copyTxt(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    navigator.clipboard.writeText(el.value).then(() => {
+      if (typeof showToast === 'function') showToast('📋 உரை நகலெடுக்கப்பட்டது — WhatsApp-இல் அனுப்பலாம்!');
+    });
+  }
+
+  function sendWa(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(el.value), '_blank');
+  }
+
+  function renderScriptCard(id, title, text) {
+    return `
+      <div class="order-card" style="padding:14px;">
+        <div style="font-size:14px;font-weight:800;color:var(--maroon);margin-bottom:8px;">${esc(title)}</div>
+        <textarea id="${id}" rows="8" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #CBD5E1;font-size:12.5px;line-height:1.65;background:#FBF8F4;font-family:inherit;resize:vertical;">${esc(text)}</textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('${id}')">📲 WhatsApp அனுப்பு</button>
+          <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('${id}')">📋 நகலெடு</button>
+        </div>
+      </div>`;
+  }
+
+  function renderPlaybook() {
+    const host = document.getElementById('playbookContainer');
+    if (!host) return;
+    const subNav = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;background:#fff;padding:6px;border-radius:14px;border:1.5px solid var(--border);">
+        <button type="button" onclick="mjPlaybook.setSub('customer')" style="padding:10px;border-radius:10px;border:none;font-size:13px;font-weight:800;cursor:pointer;background:${activeSubTab === 'customer' ? 'var(--maroon)' : 'transparent'};color:${activeSubTab === 'customer' ? '#FDE68A' : 'var(--muted)'};">👥 வாடிக்கையாளருக்குச் சொல்ல</button>
+        <button type="button" onclick="mjPlaybook.setSub('astrologer')" style="padding:10px;border-radius:10px;border:none;font-size:13px;font-weight:800;cursor:pointer;background:${activeSubTab === 'astrologer' ? '#047857' : 'transparent'};color:${activeSubTab === 'astrologer' ? '#FFFFFF' : 'var(--muted)'};">👳 ஜோதிடருக்குச் சொல்ல</button>
+      </div>`;
+
+    if (activeSubTab === 'customer') {
+      const catChips = Object.keys(CATEGORY_QUESTIONS).map(k => `
+        <button type="button" class="chip ${activeCat === k ? 'active' : ''}" onclick="mjPlaybook.setCat('${k}')">${CATEGORY_QUESTIONS[k].label}</button>
+      `).join('');
+      const curCat = CATEGORY_QUESTIONS[activeCat];
+      host.innerHTML = subNav
+        + renderScriptCard('pb_cust_trust', CUSTOMER_SCRIPTS.trust.title, CUSTOMER_SCRIPTS.trust.text)
+        + renderScriptCard('pb_cust_intake', CUSTOMER_SCRIPTS.intake.title, CUSTOMER_SCRIPTS.intake.text)
+        + `<div class="order-card" style="padding:14px;">
+             <div style="font-size:14px;font-weight:800;color:var(--maroon);margin-bottom:8px;">❓ சேவை வாரியாகக் கேட்க வேண்டிய தொடர்புடைய கேள்விகள்</div>
+             <div class="filter-row" style="margin-bottom:8px;">${catChips}</div>
+             <textarea id="pb_cust_catq" rows="6" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #CBD5E1;font-size:12.5px;line-height:1.65;background:#FBF8F4;font-family:inherit;resize:vertical;">${esc(curCat.text)}</textarea>
+             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+               <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('pb_cust_catq')">📲 WhatsApp அனுப்பு</button>
+               <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('pb_cust_catq')">📋 நகலெடு</button>
+             </div>
+           </div>`
+        + renderScriptCard('pb_cust_pay', CUSTOMER_SCRIPTS.payment.title, CUSTOMER_SCRIPTS.payment.text);
+    } else {
+      host.innerHTML = subNav
+        + renderScriptCard('pb_ast_pitch', ASTROLOGER_SCRIPTS.pitch.title, ASTROLOGER_SCRIPTS.pitch.text)
+        + renderScriptCard('pb_ast_why', ASTROLOGER_SCRIPTS.whyCommission.title, ASTROLOGER_SCRIPTS.whyCommission.text)
+        + renderScriptCard('pb_ast_feat', ASTROLOGER_SCRIPTS.appFeatures.title, ASTROLOGER_SCRIPTS.appFeatures.text)
+        + renderScriptCard('pb_ast_rules', ASTROLOGER_SCRIPTS.rules.title, ASTROLOGER_SCRIPTS.rules.text)
+        + renderScriptCard('pb_ast_howto', ASTROLOGER_SCRIPTS.howto.title, ASTROLOGER_SCRIPTS.howto.text);
+    }
+  }
+
+  window.mjPlaybook = {
+    render: renderPlaybook,
+    setSub: (s) => { activeSubTab = s; renderPlaybook(); },
+    setCat: (c) => { activeCat = c; renderPlaybook(); },
+    copyTxt,
+    sendWa
+  };
+
+  window.addEventListener('load', () => setTimeout(renderPlaybook, 400));
+})();

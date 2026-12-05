@@ -203,7 +203,7 @@
     .kpi-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;
     }
-    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; } }
     .kpi-card {
       background: #FFFFFF; border-radius: var(--radius); padding: 14px 16px;
       border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,0.04);
@@ -436,7 +436,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.21</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.24</span>
         </div>
       </div>
     </header>
@@ -446,7 +446,8 @@
         <button class="nav-pill active" data-tab="orders" onclick="switchTab('orders')">📋 ஆர்டர்கள் (<span id="navBadgeOrders">0</span>)</button>
         <button class="nav-pill" data-tab="astrologers" onclick="switchTab('astrologers')">👳 ஜோதிடர் குழு (<span id="navBadgeAstros">0</span>)</button>
         <button class="nav-pill" data-tab="payouts" onclick="switchTab('payouts')">💰 ஞாயிறு பட்டுவாடா</button>
-        <button class="nav-pill" data-tab="agreement" onclick="switchTab('agreement')">📜 ஜோதிடர் ஒப்பந்தம்</button>
+        <button class="nav-pill" data-tab="agreement" onclick="switchTab('agreement')">📜 ஒப்பந்தம்</button>
+        <button class="nav-pill" data-tab="playbook" onclick="switchTab('playbook')">📖 வழிகாட்டி</button>
       </div>
     </nav>
 
@@ -593,6 +594,16 @@
           <textarea id="agreementEditor" rows="18" class="agreement-paper" style="width:100%;font-family:inherit;line-height:1.75;font-size:13px;padding:16px;"></textarea>
         </div>
       </section>
+      <!-- TAB 5: CUSTOMER & ASTROLOGER PLAYBOOK -->
+      <section id="tab-playbook" class="tab-panel">
+        <div class="toolbar">
+          <div>
+            <h2 style="font-size:17px;font-weight:800;color:var(--maroon);">📖 வாடிக்கையாளர் &amp; ஜோதிடர் வழிகாட்டி</h2>
+            <p style="font-size:12px;color:var(--muted);">வாடிக்கையாளரிடம் நம்பிக்கை ஏற்படுத்தும் விளக்கம், கேட்க வேண்டிய விவரங்கள் &amp; ஜோதிடர் கையேடு (1-Tap WhatsApp).</p>
+          </div>
+        </div>
+        <div id="playbookContainer" class="card-list"></div>
+      </section>
     </main>
 
     <button type="button" class="fab-new-order" onclick="openNewOrderModal()">＋ புதிய ஆர்டர்</button>
@@ -614,6 +625,10 @@
       <button class="bnav-btn" data-tab="agreement" onclick="switchTab('agreement')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
         <span>ஒப்பந்தம்</span>
+      </button>
+      <button class="bnav-btn" data-tab="playbook" onclick="switchTab('playbook')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>வழிகாட்டி</span>
       </button>
     </nav>
   </div>
@@ -722,6 +737,14 @@
             <button type="button" class="btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('ordQuestions', this)">🎙️ பேசி எழுது</button>
           </div>
           <textarea id="ordQuestions" placeholder="வாடிக்கையாளர் கேட்ட முக்கியக் கேள்விகள் (பொருத்தம் எனில் 2-வது நபர் பிறந்த விவரத்தையும் இங்கே எழுதவும் — தொலைபேசி எண் சேர்க்க வேண்டாம்)"></textarea>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">❓ தொடர்புடைய கூடுதல் கேள்விகள் (Related Questions — விருப்பம்)</label>
+            <button type="button" class="btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('ordRelatedQuestions', this)">🎙️ பேசி எழுது</button>
+          </div>
+          <textarea id="ordRelatedQuestions" rows="2" placeholder="எ.கா: திருமணத் தடை, வெளிநாட்டு வேலை, கடன் தீர்வு, 2-வது நபர் விவரம்..."></textarea>
         </div>
 
         <div style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 13px;">
@@ -1658,7 +1681,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.21)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.24)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -1753,6 +1776,7 @@
       document.getElementById('ordTob').value = '06:30';
       document.getElementById('ordPob').value = '';
       document.getElementById('ordQuestions').value = '';
+      if (document.getElementById('ordRelatedQuestions')) document.getElementById('ordRelatedQuestions').value = '';
       document.getElementById('ordFee').value = '500';
       document.getElementById('ordMode').value = 'report';
       document.getElementById('ordCallDate').value = '';
@@ -1857,7 +1881,9 @@
       }
 
       // Prevent accidental customer phone inside public questions
+      const relQ = (document.getElementById('ordRelatedQuestions') && document.getElementById('ordRelatedQuestions').value.trim()) || '';
       const cleanQuestions = scrubLeaks(questions);
+      const cleanRelatedQuestions = scrubLeaks(relQ);
       const astro = state.astrologers.find(a => a.id === astroId) || {};
       const astAmt = Math.round((fee * pct) / 100);
       const ownAmt = fee - astAmt;
@@ -1879,6 +1905,7 @@
           service: document.getElementById('ordService').value,
           dob, tob, pob,
           questions: cleanQuestions,
+          relatedQuestions: cleanRelatedQuestions,
           deadline: document.getElementById('ordDeadline').value,
           consultationMode: document.getElementById('ordMode').value,
           customerCallDate: document.getElementById('ordMode').value === 'call' ? document.getElementById('ordCallDate').value : '',
@@ -1976,7 +2003,7 @@
             ${o.deliveredAt ? ` → <span style="color:#047857;font-weight:700;">✅ வழங்கப்பட்டது: ${fmtDate(o.deliveredAt)}</span>` : ''}
           </div>
           ${o.status === 'declined' ? `<div style="margin-top:6px;color:#DC2626;font-weight:700;">⚠️ ஜோதிடர் மறுத்த காரணம்: ${esc(o.declineReason || 'தற்போது பிஸி')}</div>` : ''}
-          <div style="margin-top:6px;"><strong>வாடிக்கையாளர் கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>
+          <div style="margin-top:6px;"><strong>வாடிக்கையாளர் கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}</div>${o.relatedQuestions ? `<div style="margin-top:6px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 10px;"><strong>❓ தொடர்புடைய கூடுதல் கேள்விகள்:</strong><br/>${esc(o.relatedQuestions).replace(/\n/g, '<br/>')}</div>` : ''}
           ${o.chartPhotoData ? `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #CBD5E1;"><div style="font-size:12px;font-weight:800;color:var(--maroon);margin-bottom:5px;">📷 இணைக்கப்பட்ட ஜாதகப் படம் (தட்டிப் பெரிதாக்கவும்):</div><img src="${o.chartPhotoData}" onclick="openPhotoLightbox(this.src)" style="max-height:170px;border-radius:10px;border:1.5px solid #F59E0B;cursor:pointer;" alt="Horoscope" /></div>` : ''}
         </div>
 
@@ -2664,5 +2691,6 @@
   <script src="./voice-tools.js"></script>
   <script src="./master-lock.js"></script>
   <script src="./notify-engine.js"></script>
+  <script src="./desk-playbook.js"></script>
 </body>
 </html>

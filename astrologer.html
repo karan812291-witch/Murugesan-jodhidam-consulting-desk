@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#047857" />
+  <title>முருகேசன் ஜோதிடம் — ஜோதிடர் பணித்தளம் (Panel Portal)</title>
+  <link rel="manifest" href="./manifest-astrologer.json" />
+  <link rel="icon" type="image/png" href="./icon-astro-192.png" />
+  <link rel="apple-touch-icon" href="./icon-astro-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+  <style>
+    :root {
+      --maroon: #5C0B1B;
+      --maroon-deep: #3D0611;
+      --gold: #B45309;
+      --amber: #F59E0B;
+      --ivory: #FBF8F4;
+      --slate: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --emerald: #047857;
+      --emerald-bg: #ECFDF5;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+    }
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .topbar-inner, .brand, .container, .card, .modal-sheet { min-width: 0; max-width: 100%; }
+    .brand h1, .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+    .card { overflow-wrap: anywhere; word-break: break-word; }
+    body {
+      font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+      background: var(--ivory);
+      color: var(--slate);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+    button, input, textarea { font-family: inherit; }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(160deg, #064E3B 0%, #047857 45%, #1E293B 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: #FFFFFF; border-radius: 24px;
+      padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+      border: 1px solid rgba(245,158,11,0.35);
+    }
+    .login-head { text-align: center; margin-bottom: 20px; }
+    .login-head img { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--amber); margin-bottom: 10px; }
+    .login-head h1 { font-size: 19px; font-weight: 800; color: var(--maroon); }
+    .login-head p { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--slate); }
+    .field input, .field textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid #CBD5E1; font-size: 14px; outline: none; background: #FFFFFF;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--emerald); }
+    .btn {
+      padding: 11px 16px; border-radius: 12px; border: none; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-full { width: 100%; padding: 13px; font-size: 14.5px; }
+    .btn-emerald { background: var(--emerald); color: #FFFFFF; }
+    .btn-maroon { background: var(--maroon); color: #FFFFFF; }
+    .btn-outline { background: #FFFFFF; color: var(--slate); border: 1.5px solid var(--border); }
+    .err-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: var(--danger-bg); color: var(--danger); font-size: 12.5px; font-weight: 600; display: none;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #064E3B 0%, #047857 100%);
+      color: #FFFFFF; padding: 12px 16px;
+      border-bottom: 2.5px solid var(--amber);
+    }
+    .topbar-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--amber); background: #fff; }
+    .brand h1 { font-size: 15px; font-weight: 800; }
+    .brand span { font-size: 11.5px; color: #D1FAE5; display: block; }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    /* KPI STRIP */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: #FFFFFF; border-radius: 14px; padding: 13px 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .kpi-l { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-v { font-size: 21px; font-weight: 800; color: var(--slate); margin-top: 3px; }
+
+    /* TABS */
+    .seg-tabs {
+      display: flex; gap: 8px; margin-bottom: 14px; background: #FFFFFF;
+      padding: 6px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      flex: 1; padding: 9px 10px; border-radius: 10px; border: none; background: transparent;
+      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--emerald); color: #FFFFFF; }
+
+    /* ORDER CARD */
+    .card {
+      background: #FFFFFF; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      border: 1.5px solid var(--border); box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .oid { font-size: 13px; font-weight: 800; color: var(--maroon); background: #FDF2F4; padding: 4px 10px; border-radius: 8px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .b-new { background: #EFF6FF; color: #1D4ED8; }
+    .b-prog { background: #FEF3C7; color: #B45309; }
+    .b-rev { background: #FFEDD5; color: #C2410C; }
+    .b-done { background: #ECFDF5; color: #047857; }
+    .meta { font-size: 12.5px; color: #475569; line-height: 1.65; }
+    .q-box {
+      margin-top: 10px; background: #F8FAFC; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px);
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 20px; } }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 640px; max-height: 92vh; background: #FFFFFF;
+      border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 640px) { .modal-sheet { border-radius: 22px; } }
+    .modal-head {
+      padding: 15px 18px; background: var(--emerald); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid var(--amber);
+    }
+    .modal-head h2 { font-size: 15.5px; font-weight: 800; }
+    .modal-close { background: rgba(255,255,255,0.18); color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot { padding: 13px 18px; background: #F8FAFC; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+    .policy-guard {
+      background: #FEF2F2; border: 1.5px solid #FCA5A5; color: #991B1B;
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; display: none;
+    }
+    .empty {
+      text-align: center; padding: 38px 18px; background: #FFFFFF; border-radius: 16px;
+      border: 1.5px dashed #CBD5E1; color: var(--muted); font-size: 13.5px;
+    }
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1E293B; color: #FFFFFF; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 200; display: none; max-width: 92vw; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ASTROLOGER LOGIN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-head">
+        <img src="./icon-astro-192.png" alt="Logo" />
+        <h1>ஜோதிடர் பணித்தளம்</h1>
+        <p>முருகேசன் ஜோதிடம் — Panel Astrologer Portal</p>
+      </div>
+      <div class="field">
+        <label>பதிவு செய்யப்பட்ட கைபேசி எண்</label>
+        <input id="loginPhone" type="tel" maxlength="10" placeholder="10 இலக்க கைபேசி எண்" />
+      </div>
+      <div class="field">
+        <label>4 இலக்க ரகசிய PIN</label>
+        <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+      </div>
+      <button class="btn btn-emerald btn-full" id="btnLogin" onclick="astroLogin()">🔓 உள்நுழைக</button>
+      <div id="loginErr" class="err-box"></div>
+      <div style="text-align:center;margin-top:16px;font-size:11.5px;color:#64748B;">
+        முருகேசன் ஜோதிடம் — அதிகாரப்பூர்வ ஜோதிடர் குழு • உதவிக்கு: 7418609681
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ASTROLOGER WORKSPACE -->
+  <div id="appShell" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-inner" style="gap:6px;">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
+          <button class="btn-ghost" onclick="astroLogout()" title="வெளியேறு" style="padding:6px 8px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0;font-size:11px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+            <span>வெளியேறு</span>
+          </button>
+          <div class="brand" style="gap:7px;min-width:0;flex:1;">
+            <img src="./icon-astro-192.png" alt="Logo" style="width:34px;height:34px;flex-shrink:0;" />
+            <div style="min-width:0;flex:1;">
+              <h1 id="astroHeaderName" style="font-size:13.5px;max-width:100%;">ஜோதிடர்</h1>
+              <span id="astroHeaderSub" style="font-size:10.5px;max-width:100%;">முருகேசன் ஜோதிடம் குழு</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
+          <span id="mjDeskVerTag" style="padding:3px 6px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:9.5px;font-weight:800;white-space:nowrap;">v1.24</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="mjNotifyPermBanner" style="display:none;background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:12px;padding:10px 14px;margin-bottom:14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;">
+        <span><strong>🔔 புதிய ஆர்டர் அறிவிப்பு:</strong> உரிமையாளர் புதிய ஆர்டர் அனுப்பியவுடன் மொபைலில் Notification வர ON செய்யவும்.</span>
+        <button type="button" class="btn btn-emerald" style="padding:7px 12px;font-size:12px;" onclick="mjNotify.requestPermission()">🔔 அறிவிப்பு ON</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-l">புதிய / நிலுவை ஆர்டர்கள்</div>
+          <div class="kpi-v" id="kPending" style="color:var(--maroon);">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">சரிபார்ப்பில் உள்ளவை</div>
+          <div class="kpi-v" id="kReview" style="color:var(--gold);">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">ஞாயிறு வரவேண்டிய தொகை</div>
+          <div class="kpi-v" id="kDue" style="color:var(--emerald);">₹0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">இதுவரை பெற்ற மொத்தம்</div>
+          <div class="kpi-v" id="kPaid">₹0</div>
+        </div>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="seg-btn active" id="segActive" onclick="setView('active')">📋 எனது ஆர்டர்கள் (<span id="acActive">0</span>)</button>
+        <button class="seg-btn" id="segDone" onclick="setView('done')">✅ முடித்தவை (<span id="acDone">0</span>)</button>
+        <button class="seg-btn" id="segPayout" onclick="setView('payout')">💰 பட்டுவாடா (<span id="acPayout">0</span>)</button>
+      </div>
+
+      <div id="contentArea"></div>
+    </main>
+  </div>
+
+  <!-- PREDICTION EDITOR MODAL -->
+  <div class="modal-backdrop" id="modalWork">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="workTitle">பலன் சமர்ப்பிப்பு</h2>
+        <button class="modal-close" onclick="closeWorkModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="workSummary" style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.65;"></div>
+
+        <div id="policyGuard" class="policy-guard">
+          🛡️ பாதுகாப்பு விதி: உங்கள் பலனில் தொலைபேசி எண், UPI ID, WhatsApp இணைப்பு அல்லது நேரடித் தொடர்பு விவரம் சேர்க்கக் கூடாது! அவற்றை நீக்கிய பின் சமர்ப்பிக்கவும்.
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">1. முக்கிய ஜாதகப் பலன்கள் *</label>
+            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('workPred', this)">🎙️ பேசி எழுது</button>
+          </div>
+          <textarea id="workPred" rows="6" oninput="checkPolicyGuard()" placeholder="தெளிவான, மரியாதையான தமிழில் ஜாதகப் பலன்களை எழுதவும்..."></textarea>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+            <label style="margin:0;">2. பரிகாரம் &amp; ஆலோசனை (விருப்பம்)</label>
+            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;color:#5C0B1B;" onclick="mjVoice.toggleVoiceTyping('workRem', this)">🎙️ பேசி எழுது</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('தினமும் காலை குலதெய்வ வழிபாடு செய்து நெய் தீபம் ஏற்றவும்.')">+ குலதெய்வ வழிபாடு</button>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('வியாழக்கிழமை தட்சிணாமூர்த்திக்கு மஞ்சள் மலர் அர்ச்சனை செய்யவும்.')">+ குரு வழிபாடு</button>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('சனிக்கிழமை எள் தீபம் ஏற்றி ஆஞ்சநேயர் / பெருமாள் வழிபாடு செய்யவும்.')">+ சனி பரிகாரம்</button>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px;font-size:11.5px;" onclick="addRemedyChip('வெள்ளிக்கிழமை மகாலட்சுமி / அம்மன் கோவிலில் தீபம் ஏற்றி வழிபடவும்.')">+ சுக்கிரன் வழிபாடு</button>
+          </div>
+          <textarea id="workRem" rows="3" oninput="checkPolicyGuard()" placeholder="எளிய பரிகாரம், கோவில் வழிபாடு அல்லது நடைமுறை ஆலோசனை..."></textarea>
+        </div>
+
+        <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong style="font-size:13px;color:#065F46;">🎤 குரல் பலன் பதிவு (விரும்பினால் — அதிகபட்சம் 3 நிமிடம்)</strong>
+            <span id="astroVoiceStatus" style="font-size:11.5px;font-weight:700;color:#475569;">பதிவு இல்லை</span>
+          </div>
+          <div id="astroVoicePlayerWrap" style="margin-bottom:8px;"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-maroon" id="btnAstroRecVoice" style="padding:8px 13px;font-size:12.5px;" onclick="recordAstroVoiceNote()">🎤 குரல் பதிவு செய்</button>
+            <button type="button" class="btn btn-outline" id="btnAstroClearVoice" style="display:none;padding:8px 12px;font-size:12.5px;color:#DC2626;" onclick="clearAstroVoiceNote()">🗑️ நீக்கு</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>3. உரிமையாளருக்கு மட்டும் குறிப்பு (வாடிக்கையாளருக்குப் போகாது)</label>
+          <input id="workNote" placeholder="ஏதேனும் சந்தேகம் / குறிப்பு இருப்பின்..." />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="saveWorkDraft()">💾 வரைவாகச் சேமி</button>
+        <button class="btn btn-emerald" id="btnSubmitPred" onclick="submitPrediction()">📤 உரிமையாளர் சரிபார்ப்புக்கு அனுப்பு</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD3ji1XGteLmN5wTQB7ufVMBjzusbbVpSk",
+      authDomain: "murugesan-jodhidam-app.firebaseapp.com",
+      projectId: "murugesan-jodhidam-app",
+      storageBucket: "murugesan-jodhidam-app.firebasestorage.app",
+      messagingSenderId: "7767368752",
+      appId: "1:7767368752:android:3263c0b8b3f7499fb7f9f5"
+    };
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.firestore();
+
+    const SESSION_KEY = 'mj_desk_astro_session_v1';
+    let currentAstro = null;
+    let myOrders = [];
+    let myPayouts = [];
+    let currentView = 'active';
+    let activeOrderId = null;
+    let unsubs = [];
+
+    const HIDDEN_ORDERS_KEY = 'mj_desk_astro_hidden_orders_v1';
+    function getHiddenOrderIds() {
+      try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_ORDERS_KEY) || '[]')); }
+      catch (e) { return new Set(); }
+    }
+    function hideAstroOrder(orderId) {
+      if (!confirm('முடிந்த ஆர்டர் ' + orderId + '-ஐ உங்கள் பட்டியலிலிருந்து நீக்க வேண்டுமா? (உங்கள் பட்டுவாடா கணக்கு பாதுகாப்பாக இருக்கும்)')) return;
+      const set = getHiddenOrderIds();
+      set.add(orderId);
+      localStorage.setItem(HIDDEN_ORDERS_KEY, JSON.stringify(Array.from(set)));
+      renderWorkspace();
+      showToast('🗑️ ஆர்டர் உங்கள் பட்டியலிலிருந்து நீக்கப்பட்டது');
+    }
+    function restoreHiddenAstroOrders() {
+      localStorage.removeItem(HIDDEN_ORDERS_KEY);
+      renderWorkspace();
+      showToast('♻️ மறைக்கப்பட்ட ஆர்டர்கள் மீண்டும் காட்டப்பட்டன');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtDate(ts) {
+      if (!ts) return '—';
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function hasLeakViolation(text) {
+      const s = String(text || '');
+      const phoneRe = /(?:\+?91[\s-]?)?[6-9]\d{9}\b|\b\d{5}[\s-]\d{5}\b/;
+      const upiRe = /\b[\w.-]+@(?:okaxis|okhdfcbank|okicici|oksbi|ybl|ibl|axl|paytm|upi|apl)\b/i;
+      const linkRe = /(?:wa\.me|whatsapp\.com|t\.me|instagram\.com|bit\.ly|http:\/\/|https:\/\/)/i;
+      const kwRe = /(?:என்\s*நம்பர்|நேரடி\s*தொடர்பு|தனிப்பட்ட\s*எண்|call\s*me\s*directly|my\s*whatsapp|personal\s*number|direct\s*call)/i;
+      return phoneRe.test(s) || upiRe.test(s) || linkRe.test(s) || kwRe.test(s);
+    }
+
+    async function astroLogin(autoPhone, autoPin) {
+      const phone = (autoPhone || document.getElementById('loginPhone').value).replace(/\D/g, '');
+      const pin = (autoPin || document.getElementById('loginPin').value).trim();
+      const errEl = document.getElementById('loginErr');
+      errEl.style.display = 'none';
+
+      if (phone.length !== 10 || pin.length !== 4) {
+        errEl.textContent = '10 இலக்க கைபேசி எண் & 4 இலக்க PIN உள்ளிடவும்.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.textContent = 'சரிபார்க்கப்படுகிறது...';
+
+      try {
+        const snap = await db.collection('desk_astrologers').where('phone', '==', phone).limit(1).get();
+        if (snap.empty) {
+          throw new Error('இந்த கைபேசி எண் ஜோதிடர் குழுவில் பதிவு செய்யப்படவில்லை.');
+        }
+        const doc = snap.docs[0];
+        const data = { id: doc.id, ...doc.data() };
+        if (String(data.pin) !== String(pin)) {
+          throw new Error('தவறான PIN எண். உரிமையாளரைத் தொடர்பு கொள்ளவும்.');
+        }
+        if (data.active === false) {
+          throw new Error('உங்கள் கணக்கு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது.');
+        }
+        currentAstro = data;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ phone, pin, profile: data }));
+        enterWorkspace();
+      } catch (e) {
+        errEl.textContent = e.message || 'உள்நுழைவு தோல்வி';
+        errEl.style.display = 'block';
+        localStorage.removeItem(SESSION_KEY);
+      } finally {
+        btn.disabled = false; btn.textContent = '🔓 உள்நுழைக';
+      }
+    }
+
+    function astroLogout() {
+      if (!confirm('நீங்கள் ஜோதிடர் பணித்தளத்திலிருந்து வெளியேற வேண்டுமா? (மீண்டும் உள்நுழைய எண் & PIN தேவைப்படும்)')) return;
+      unsubs.forEach(u => { try { u(); } catch(e) {} });
+      unsubs = [];
+      localStorage.removeItem(SESSION_KEY);
+      currentAstro = null;
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      showToast('வெற்றிகரமாக வெளியேறினீர்கள்');
+    }
+
+    function enterWorkspace() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('astroHeaderName').textContent = currentAstro.name;
+      document.getElementById('astroHeaderSub').textContent = `${currentAstro.code || 'PANEL'} • பங்கு: ${currentAstro.sharePct || 60}%`;
+      if (window.mjNotify && mjNotify.registerFcm && currentAstro && currentAstro.id) setTimeout(() => mjNotify.registerFcm('desk_astrologer', currentAstro.id, 'desk'), 1200);
+
+      unsubs.forEach(u => { try { u(); } catch(e) {} });
+      unsubs = [];
+
+      // Reads ONLY desk_orders_public (Zero customer phone!)
+      let prevAstroOrderMap = null;
+      unsubs.push(
+        db.collection('desk_orders_public').where('astrologerId', '==', currentAstro.id).onSnapshot((snap) => {
+          const next = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+          if (prevAstroOrderMap && window.mjNotify) {
+            next.forEach(o => {
+              const old = prevAstroOrderMap[o.id];
+              if (!old && o.status === 'assigned') {
+                mjNotify.send('🆕 புதிய ஆலோசனை ஆர்டர்!', `ஆர்டர் ${o.id} — ${o.service || 'ஜாதகம்'} • உங்கள் பங்கு: ₹${o.astrologerAmount || 0}`, './icon-astro-192.png', 'new-' + o.id);
+              } else if (old && old.callStatus !== 'confirmed' && o.callStatus === 'confirmed') {
+                mjNotify.send('📞 Call நேரம் உறுதி!', `ஆர்டர் ${o.id}: ${o.confirmedCallDate || o.astroCallDate || ''} • ${o.confirmedCallTime || o.astroCallTime || ''}`, './icon-astro-192.png', 'cconf-' + o.id);
+              } else if ((!old || old.deleteRequestStatus !== 'pending') && o.deleteRequestStatus === 'pending') {
+                mjNotify.send('🗑️ ஆர்டர் நீக்க ஒப்புதல் தேவை!', `ஆர்டர் ${o.id}-ஐ நீக்க உரிமையாளர் அனுமதி கேட்டுள்ளார். OK கொடுக்கவும்.`, './icon-astro-192.png', 'dreq-' + o.id);
+              }
+            });
+          }
+          prevAstroOrderMap = {};
+          next.forEach(o => { prevAstroOrderMap[o.id] = { status: o.status, callStatus: o.callStatus, deleteRequestStatus: o.deleteRequestStatus }; });
+          myOrders = next.filter(o => o.deleteRequestStatus !== 'approved');
+          renderWorkspace();
+        })
+      );
+
+      unsubs.push(
+        db.collection('desk_payouts').where('astrologerId', '==', currentAstro.id).onSnapshot((snap) => {
+          myPayouts = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+          renderWorkspace();
+        })
+      );
+    }
+
+    function setView(v) {
+      currentView = v;
+      document.getElementById('segActive').classList.toggle('active', v === 'active');
+      document.getElementById('segDone').classList.toggle('active', v === 'done');
+      document.getElementById('segPayout').classList.toggle('active', v === 'payout');
+      renderWorkspace();
+    }
+
+    function renderWorkspace() {
+      const pending = myOrders.filter(o => ['assigned', 'accepted', 'in_progress'].includes(o.status));
+      const review = myOrders.filter(o => o.status === 'review');
+      const delivered = myOrders.filter(o => o.status === 'delivered');
+      const dueAmt = delivered.filter(o => o.payoutStatus !== 'paid').reduce((s, o) => s + (Number(o.astrologerAmount) || 0), 0);
+      const paidAmt = myPayouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+      document.getElementById('kPending').textContent = pending.length;
+      document.getElementById('kReview').textContent = review.length;
+      document.getElementById('kDue').textContent = '₹' + dueAmt.toLocaleString('en-IN');
+      document.getElementById('kPaid').textContent = '₹' + paidAmt.toLocaleString('en-IN');
+      const activeTotal = myOrders.filter(o => ['assigned', 'accepted', 'in_progress', 'review'].includes(o.status)).length;
+      const elAcA = document.getElementById('acActive'); if (elAcA) elAcA.textContent = activeTotal;
+      const elAcD = document.getElementById('acDone'); if (elAcD) elAcD.textContent = delivered.length;
+      const elAcP = document.getElementById('acPayout'); if (elAcP) elAcP.textContent = myPayouts.length;
+
+      const area = document.getElementById('contentArea');
+
+      if (currentView === 'payout') {
+        if (!myPayouts.length) {
+          area.innerHTML = `<div class="empty">இதுவரை பட்டுவாடா ரசீதுகள் எதுவுமில்லை. வழங்கப்பட்ட ஆர்டர்களுக்கான தொகை ஒவ்வொரு ஞாயிற்றுக்கிழமையும் உங்கள் UPI கணக்கில் சேரும்.</div>`;
+          return;
+        }
+        area.innerHTML = myPayouts.map(p => `
+          <div class="card">
+            <div class="card-head">
+              <strong>₹${Number(p.amount || 0).toLocaleString('en-IN')} — பட்டுவாடா ரசீது</strong>
+              <span class="badge b-done">✅ செலுத்தப்பட்டது</span>
+            </div>
+            <div class="meta">
+              <div>📅 நாள்: ${fmtDate(p.createdAt)}</div>
+              <div>🧾 UTR / Ref: <strong>${esc(p.utr || '—')}</strong></div>
+              <div>📋 ஆர்டர்கள்: ${esc((p.orderIds || []).join(', '))}</div>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const hiddenSet = getHiddenOrderIds();
+      const visibleDelivered = delivered.filter(o => !hiddenSet.has(o.id));
+      const hiddenCount = delivered.length - visibleDelivered.length;
+      const list = currentView === 'active'
+        ? myOrders.filter(o => ['assigned', 'accepted', 'in_progress', 'review'].includes(o.status))
+        : visibleDelivered;
+
+      if (!list.length) {
+        area.innerHTML = `<div class="empty">${currentView === 'active' ? 'தற்போது நிலுவையில் ஆர்டர்கள் எதுவுமில்லை.' : 'முடித்த ஆர்டர்கள் பட்டியல் சுத்தமாக உள்ளது.'}${currentView === 'done' && hiddenCount > 0 ? `<div style="margin-top:10px;"><button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="restoreHiddenAstroOrders()">♻️ நீக்கிய ${hiddenCount} ஆர்டர்களை மீண்டும் காட்டு</button></div>` : ''}</div>`;
+        return;
+      }
+
+      area.innerHTML = list.map(o => {
+        const stInfo = o.status === 'assigned' ? { t: '🆕 புதிய ஆர்டர் — ஏற்பு தேவை', c: 'b-new' }
+          : o.status === 'accepted' ? { t: '👍 நீங்கள் ஏற்றுக்கொண்டீர்கள்', c: 'b-done' }
+          : o.status === 'in_progress' ? { t: '⏳ வரைவு சேமிக்கப்பட்டது', c: 'b-prog' }
+          : o.status === 'review' ? { t: '🔍 உரிமையாளர் சரிபார்ப்பில்', c: 'b-rev' }
+          : { t: o.payoutStatus === 'paid' ? '✅ வழங்கப்பட்டது (Paid)' : '✅ வழங்கப்பட்டது (ஞாயிறு பட்டுவாடா)', c: 'b-done' };
+
+        return `<div class="card">
+          <div class="card-head">
+            <span class="oid">${esc(o.id)}</span>
+            <span class="badge ${stInfo.c}">${stInfo.t}</span>
+          </div>
+          ${o.deleteRequestStatus === 'pending' ? `
+          <div style="margin-bottom:10px;background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:12px;padding:12px 14px;">
+            <div style="font-size:13px;font-weight:800;color:#991B1B;margin-bottom:6px;">🗑️ ஆர்டர் நீக்க ஒப்புதல் கோரிக்கை</div>
+            <div style="font-size:12px;color:#7F1D1D;line-height:1.5;margin-bottom:10px;">இந்த ஆர்டரை இரு ஆப்களிலிருந்தும் நீக்க உரிமையாளர் உங்கள் ஒப்புதலைக் கேட்டுள்ளார்.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-maroon" style="padding:8px 14px;font-size:12.5px;" onclick="respondDeleteRequest('${esc(o.id)}', 'approved')">✅ சரி, நீக்க ஒப்புதல் (OK)</button>
+              <button type="button" class="btn btn-outline" style="padding:8px 14px;font-size:12.5px;" onclick="respondDeleteRequest('${esc(o.id)}', 'rejected')">❌ வேண்டாம் (வைத்திரு)</button>
+            </div>
+          </div>` : ''}
+          <div style="font-size:15px;font-weight:800;margin-bottom:4px;">${esc(o.customerDisplayName)} — ${esc(o.service)}</div>
+          <div class="meta">
+            <div>📅 பிறந்த தேதி: <strong>${esc(o.dob)}</strong> • நேரம்: <strong>${esc(o.tob)}</strong> (${esc(o.gender || '—')})</div>
+            <div>📍 பிறந்த ஊர்: <strong>${esc(o.pob)}</strong></div>
+            <div>⏱️ காலக்கெடு: <strong>${esc(o.deadline || '24 மணி நேரம்')}</strong> • 💰 உங்கள் பங்கு: <strong style="color:var(--emerald);">₹${o.astrologerAmount || 0}</strong></div>
+          </div>
+          <div class="q-box"><strong>கேள்விகள்:</strong><br/>${esc(o.questions).replace(/\n/g, '<br/>')}${o.relatedQuestions ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #CBD5E1;"><strong>❓ தொடர்புடைய கூடுதல் கேள்விகள்:</strong><br/>${esc(o.relatedQuestions).replace(/\n/g, '<br/>')}</div>` : ''}</div>
+          ${o.chartPhotoData ? `<div style="margin-top:10px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px;"><div style="font-size:12px;font-weight:800;color:var(--maroon);margin-bottom:6px;">📷 ஜாதகப் படம் (தட்டிப் பெரிதாக்கிப் பார்க்கவும்):</div><img src="${o.chartPhotoData}" onclick="openAstroPhotoLightbox(this.src)" style="max-height:175px;max-width:100%;border-radius:10px;border:1.5px solid #F59E0B;cursor:pointer;display:block;" alt="Horoscope" /></div>` : ''}
+          ${o.consultationMode === 'call' ? `
+          <div style="margin-top:10px;background:${o.callStatus === 'confirmed' ? '#ECFDF5' : '#EFF6FF'};border:1.5px solid ${o.callStatus === 'confirmed' ? '#6EE7B7' : '#93C5FD'};border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.6;">
+            <div style="font-weight:800;color:${o.callStatus === 'confirmed' ? '#065F46' : '#1E40AF'};">📞 தொலைபேசி ஆலோசனை (Phone Call)</div>
+            <div>• வாடிக்கையாளர் விரும்பிய நேரம்: <strong>${esc(o.customerCallDate || 'குறிப்பிடவில்லை')} • ${esc(o.customerCallTime || '—')}</strong></div>
+            ${o.callStatus === 'confirmed'
+              ? `<div style="margin-top:4px;color:#047857;font-weight:800;">✅ Call நேரம் உறுதி: ${esc(o.confirmedCallDate || o.astroCallDate)} • ${esc(o.confirmedCallTime || o.astroCallTime)} (உரிமையாளர் Conference Call இணைப்பார்)</div>`
+              : `<div style="margin-top:6px;">
+                  ${o.astroCallDate ? `<div style="color:#B45309;font-weight:700;margin-bottom:6px;">⏳ நீங்கள் அனுப்பிய நேரம்: ${esc(o.astroCallDate)} • ${esc(o.astroCallTime)} (உரிமையாளர் உறுதிப்படுத்தல் நிலுவை)</div>` : ''}
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
+                    <input id="cDate_${esc(o.id)}" type="date" value="${esc(o.astroCallDate || o.customerCallDate || '')}" style="padding:7px 8px;border-radius:8px;border:1px solid #93C5FD;font-size:12px;background:#fff;" />
+                    <input id="cTime_${esc(o.id)}" type="time" value="18:00" style="padding:7px 8px;border-radius:8px;border:1px solid #93C5FD;font-size:12px;background:#fff;" />
+                  </div>
+                  <button type="button" class="btn btn-maroon" style="margin-top:8px;padding:7px 12px;font-size:12px;" onclick="proposeCallSlot('${esc(o.id)}')">📅 எனது இலவச Call நேரம் அனுப்பு</button>
+                </div>`
+            }
+          </div>` : ''}
+          ${o.status === 'assigned' ? `
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-emerald" onclick="acceptOrder('${esc(o.id)}')">✅ ஆர்டரை ஏற்றுக்கொள்</button>
+              <button class="btn btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="declineOrder('${esc(o.id)}')">❌ இப்போது முடியாது</button>
+            </div>` : o.status !== 'delivered' ? `
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-emerald" onclick="openWorkModal('${esc(o.id)}')">
+                ${o.status === 'review' ? '✏️ சமர்ப்பித்த பலனைத் திருத்து' : '✍️ பலன் எழுது &amp; சமர்ப்பி'}
+              </button>
+              <button class="btn btn-outline" onclick="copyBirthDetails('${esc(o.id)}')">📋 பிறந்த விவரம் நகலெடு</button>
+              <button class="btn btn-outline" onclick="askOwnerHelp('${esc(o.id)}')">📞 உரிமையாளர் உதவி</button>
+            </div>` : `
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+              <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;color:#DC2626;border-color:#FCA5A5;" onclick="hideAstroOrder('${esc(o.id)}')">🗑️ பட்டியலிலிருந்து நீக்கு</button>
+            </div>`}
+        </div>`;
+      }).join('') + (currentView === 'done' && hiddenCount > 0 ? `<div style="text-align:center;margin-top:12px;"><button class="btn btn-outline" style="font-size:12px;padding:6px 12px;" onclick="restoreHiddenAstroOrders()">♻️ நீக்கிய ${hiddenCount} ஆர்டர்களை மீண்டும் காட்டு</button></div>` : '');
+    }
+
+    async function respondDeleteRequest(orderId, decision) {
+      if (decision === 'approved' && !confirm('இந்த ஆர்டரை இரு ஆப்களிலிருந்தும் நிரந்தரமாக நீக்க ஒப்புதல் அளிக்கிறீர்களா?')) return;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          deleteRequestStatus: decision,
+          deleteRespondedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(decision === 'approved' ? '✅ ஒப்புதல் அளிக்கப்பட்டது — ஆர்டர் இரு ஆப்களிலிருந்தும் நீக்கப்பட்டது!' : '❌ நீக்கக் கோரிக்கை மறுக்கப்பட்டது.');
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || e.code));
+      }
+    }
+
+    async function acceptOrder(orderId) {
+      if (!confirm('ஆர்டர் ' + orderId + '-ஐ ஏற்றுக்கொள்கிறீர்களா?')) return;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          status: 'accepted',
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          acceptedByName: currentAstro.name || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('✅ ஆர்டரை ஏற்றுக்கொண்டீர்கள்! இப்போது பலன் எழுதலாம்.');
+        if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_owner', targetUserId: 'owner', title: '👍 ஆர்டர் ஏற்கப்பட்டது', body: (currentAstro.name || 'ஜோதிடர்') + ' ஆர்டர் ' + orderId + '-ஐ ஏற்றுக்கொண்டார்.', url: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/desk-master.html', icon: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/icon-master-192.png' });
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
+      }
+    }
+
+    async function declineOrder(orderId) {
+      const reason = prompt('இந்த ஆர்டரை இப்போது ஏற்க முடியாத காரணம் (எ.கா: இன்று வெளியூர் / பிஸி):', 'இன்று பிஸியாக உள்ளேன்');
+      if (reason === null) return;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          status: 'declined',
+          declineReason: reason.trim() || 'தற்போது பிஸி',
+          declinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('ஆர்டர் உரிமையாளருக்குத் திருப்பி அனுப்பப்பட்டது.');
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
+      }
+    }
+
+    function copyBirthDetails(orderId) {
+      const o = myOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const txt = `ஆர்டர்: ${o.id}\nபெயர்: ${o.customerDisplayName} (${o.gender || ''})\nபிறந்த தேதி: ${o.dob}\nபிறந்த நேரம்: ${o.tob}\nபிறந்த ஊர்: ${o.pob}\nசேவை: ${o.service}`;
+      navigator.clipboard.writeText(txt).then(() => showToast('📋 பிறந்த விவரம் நகலெடுக்கப்பட்டது!'));
+    }
+
+    function askOwnerHelp(orderId) {
+      const msg = `🙏 வணக்கம் ஜெ. கரண் அவர்களே, ஆர்டர் ${orderId} குறித்து ஒரு சந்தேகம் உள்ளது (${currentAstro.name}).`;
+      window.open('https://wa.me/917418609681?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function addRemedyChip(text) {
+      const el = document.getElementById('workRem');
+      el.value = (el.value.trim() ? el.value.trim() + '\n' : '') + '• ' + text;
+      checkPolicyGuard();
+    }
+
+    async function proposeCallSlot(orderId) {
+      const d = (document.getElementById('cDate_' + orderId) || {}).value || '';
+      const rawT = (document.getElementById('cTime_' + orderId) || {}).value || '';
+      if (!d || !rawT) { showToast('உங்கள் இலவச தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்'); return; }
+      const p = rawT.split(':');
+      let h = parseInt(p[0], 10);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const t12 = String(h).padStart(2, '0') + ':' + p[1] + ' ' + ap;
+      if (!confirm('உங்கள் இலவச Call நேரம்: ' + d + ' • ' + t12 + ' — உரிமையாளருக்கு அனுப்பவா?')) return;
+      try {
+        await db.collection('desk_orders_public').doc(orderId).update({
+          status: 'accepted',
+          callStatus: 'proposed',
+          astroCallDate: d,
+          astroCallTime: t12,
+          astroCallProposedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('📅 உங்கள் இலவச Call நேரம் உரிமையாளருக்கு அனுப்பப்பட்டது!');
+        if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_owner', targetUserId: 'owner', title: '📞 ஜோதிடர் Call நேரம் அனுப்பியுள்ளார்', body: 'ஆர்டர் ' + orderId + ' • ' + d + ' ' + t12, url: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/desk-master.html', icon: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/icon-master-192.png' });
+      } catch (e) {
+        showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
+      }
+    }
+
+    function openAstroPhotoLightbox(src) {
+      let lb = document.getElementById('mjAstroPhotoLightbox');
+      if (!lb) {
+        lb = document.createElement('div');
+        lb.id = 'mjAstroPhotoLightbox';
+        lb.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
+        lb.innerHTML = '<button type="button" onclick="document.getElementById(\'mjAstroPhotoLightbox\').style.display=\'none\'" style="position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:none;background:#F59E0B;color:#1E293B;font-size:20px;font-weight:900;cursor:pointer;">✕</button><img id="mjAstroPhotoLightboxImg" style="max-width:96vw;max-height:86vh;border-radius:12px;border:2px solid #F59E0B;" />';
+        document.body.appendChild(lb);
+      }
+      document.getElementById('mjAstroPhotoLightboxImg').src = src;
+      lb.style.display = 'flex';
+    }
+
+    function openWorkModal(orderId) {
+      const o = myOrders.find(x => x.id === orderId);
+      if (!o) return;
+      activeOrderId = orderId;
+      document.getElementById('workTitle').textContent = `பலன் எழுது — ${o.id}`;
+      document.getElementById('workSummary').innerHTML = `
+        <strong>${esc(o.customerDisplayName)}</strong> (${esc(o.gender || '—')}) • <strong>${esc(o.service)}</strong><br/>
+        📅 ${esc(o.dob)} | ⏰ ${esc(o.tob)} | 📍 ${esc(o.pob)}<br/>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);"><strong>கேள்விகள்:</strong> ${esc(o.questions)}</div>${o.chartPhotoData ? `<div style="margin-top:8px;"><img src="${o.chartPhotoData}" onclick="openAstroPhotoLightbox(this.src)" style="max-height:140px;border-radius:8px;border:1.5px solid #F59E0B;cursor:pointer;" alt="Horoscope" /> <span style="font-size:11px;color:var(--maroon);font-weight:700;">(தட்டிப் பெரிதாக்கவும்)</span></div>` : ''}
+      `;
+      document.getElementById('workPred').value = o.predictionText || '';
+      document.getElementById('workRem').value = o.remediesText || '';
+      document.getElementById('workNote').value = o.astrologerNote || '';
+      window._astroVoiceDraft = o.voiceNoteData ? { dataUrl: o.voiceNoteData, duration: o.voiceNoteDuration || '', mime: o.voiceNoteMime || 'audio/webm' } : null;
+      document.getElementById('astroVoiceStatus').textContent = o.voiceNoteData ? '✅ குரல் பதிவு உள்ளது (' + (o.voiceNoteDuration || '') + ')' : 'பதிவு இல்லை';
+      document.getElementById('btnAstroClearVoice').style.display = o.voiceNoteData ? 'inline-flex' : 'none';
+      mjVoice.renderAudioPlayer(document.getElementById('astroVoicePlayerWrap'), o.voiceNoteData || '', o.voiceNoteDuration || '', o.voiceNoteMime || '');
+      checkPolicyGuard();
+      document.getElementById('modalWork').classList.add('open');
+    }
+
+    function closeWorkModal() {
+      document.getElementById('modalWork').classList.remove('open');
+    }
+
+    function checkPolicyGuard() {
+      const txt = document.getElementById('workPred').value + '\n' + document.getElementById('workRem').value;
+      const bad = hasLeakViolation(txt);
+      document.getElementById('policyGuard').style.display = bad ? 'block' : 'none';
+      document.getElementById('btnSubmitPred').disabled = bad;
+      document.getElementById('btnSubmitPred').style.opacity = bad ? '0.5' : '1';
+      return !bad;
+    }
+
+    function recordAstroVoiceNote() {
+      mjVoice.toggleAudioRecord({
+        btnId: 'btnAstroRecVoice',
+        statusId: 'astroVoiceStatus',
+        playerWrapId: 'astroVoicePlayerWrap'
+      }, (rec) => {
+        window._astroVoiceDraft = rec;
+        document.getElementById('btnAstroClearVoice').style.display = 'inline-flex';
+        showToast('🎤 குரல் பலன் பதிவானது! சமர்ப்பி பட்டனை அழுத்தவும்.');
+      });
+    }
+
+    function clearAstroVoiceNote() {
+      if (!confirm('பதிவு செய்த குரல் பலனை நீக்க வேண்டுமா?')) return;
+      window._astroVoiceDraft = null;
+      mjVoice.renderAudioPlayer(document.getElementById('astroVoicePlayerWrap'), '', '', '');
+      document.getElementById('astroVoiceStatus').textContent = 'பதிவு இல்லை';
+      document.getElementById('btnAstroClearVoice').style.display = 'none';
+    }
+
+    async function saveWorkDraft() {
+      if (!activeOrderId) return;
+      await db.collection('desk_orders_public').doc(activeOrderId).update({
+        status: 'in_progress',
+        predictionText: document.getElementById('workPred').value.trim(),
+        remediesText: document.getElementById('workRem').value.trim(),
+        astrologerNote: document.getElementById('workNote').value.trim(),
+        voiceNoteData: window._astroVoiceDraft ? window._astroVoiceDraft.dataUrl : '',
+        voiceNoteDuration: window._astroVoiceDraft ? window._astroVoiceDraft.duration : '',
+        voiceNoteMime: window._astroVoiceDraft ? window._astroVoiceDraft.mime : '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      closeWorkModal();
+      showToast('💾 வரைவாகச் சேமிக்கப்பட்டது');
+    }
+
+    async function submitPrediction() {
+      if (!activeOrderId) return;
+      const pred = document.getElementById('workPred').value.trim();
+      const rem = document.getElementById('workRem').value.trim();
+      if (!pred && !(window._astroVoiceDraft && window._astroVoiceDraft.dataUrl)) { showToast('தயவுசெய்து ஜாதகப் பலன் எழுதவும் அல்லது குரல் பதிவு செய்யவும்'); return; }
+      if (!checkPolicyGuard()) { showToast('தனிப்பட்ட எண்/இணைப்பை நீக்கிய பின் சமர்ப்பிக்கவும்'); return; }
+      if (!confirm('பலன் முழுமையாக உள்ளதா? உரிமையாளர் சரிபார்ப்புக்கு அனுப்பவா?')) return;
+
+      await db.collection('desk_orders_public').doc(activeOrderId).update({
+        status: 'review',
+        predictionText: pred,
+        remediesText: rem,
+        astrologerNote: document.getElementById('workNote').value.trim(),
+        voiceNoteData: window._astroVoiceDraft ? window._astroVoiceDraft.dataUrl : '',
+        voiceNoteDuration: window._astroVoiceDraft ? window._astroVoiceDraft.duration : '',
+        voiceNoteMime: window._astroVoiceDraft ? window._astroVoiceDraft.mime : '',
+        submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      closeWorkModal();
+      showToast('📤 பலன் உரிமையாளர் சரிபார்ப்புக்கு வெற்றிகரமாக அனுப்பப்பட்டது!');
+      if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_owner', targetUserId: 'owner', title: '🔍 பலன் சமர்ப்பிக்கப்பட்டது!', body: (currentAstro.name || 'ஜோதிடர்') + ' ஆர்டர் ' + activeOrderId + ' பலனை அனுப்பியுள்ளார்.', url: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/desk-master.html', icon: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/icon-master-192.png' });
+    }
+
+    // PERSISTENT AUTO-RESTORE SESSION (Stays logged in until user taps Logout!)
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (saved && saved.profile && saved.profile.id) {
+        currentAstro = saved.profile;
+        enterWorkspace();
+        // Silent background check ONLY to refresh sharePct or detect if Owner paused account
+        db.collection('desk_astrologers').doc(saved.profile.id).get().then((doc) => {
+          if (!doc.exists) {
+            localStorage.removeItem(SESSION_KEY);
+            location.reload();
+            return;
+          }
+          if (doc.exists) {
+            const fresh = { id: doc.id, ...doc.data() };
+            if (fresh.active === false) {
+              localStorage.removeItem(SESSION_KEY);
+              location.reload();
+              return;
+            }
+            currentAstro = fresh;
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ phone: saved.phone, pin: saved.pin, profile: fresh }));
+            document.getElementById('astroHeaderName').textContent = fresh.name;
+            document.getElementById('astroHeaderSub').textContent = `${fresh.code || 'PANEL'} • பங்கு: ${fresh.sharePct || 60}%`;
+          }
+        }).catch(() => {});
+      } else if (saved && saved.phone && saved.pin) {
+        astroLogin(saved.phone, saved.pin);
+      }
+    } catch (e) {}
+
+    // DOUBLE-BACK EXIT GUARD
+    (function initDoubleBack() {
+      let lastBack = 0;
+      history.pushState({ mjAstro: true }, '');
+      window.addEventListener('popstate', () => {
+        if (document.getElementById('modalWork').classList.contains('open')) {
+          closeWorkModal();
+          history.pushState({ mjAstro: true }, '');
+          return;
+        }
+        const now = Date.now();
+        if (now - lastBack < 2200) {
+          history.back();
+        } else {
+          lastBack = now;
+          showToast('வெளியேற மீண்டும் ஒருமுறை Back அழுத்தவும்');
+          history.pushState({ mjAstro: true }, '');
+        }
+      });
+    })();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      // handled cleanly by desk-updater.js
+    }
+  </script>
+  <script src="./tanglish-engine.js"></script>
+  <script src="./voice-tools.js"></script>
+  <script src="./notify-engine.js"></script>
+</body>
+</html>
