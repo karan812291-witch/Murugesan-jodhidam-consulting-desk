@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Dynamic Office & Partner Settings (v1.35)
+   Murugesan Consulting Desk — Dynamic Office & Partner Settings (v1.38)
    Password-Protected (Default: 81229102@change) + Owner Email Reset
    ============================================================================ */
 (function () {
@@ -316,6 +316,7 @@
         await db.collection('desk_settings').doc('main').set(payload, { merge: true });
       }
       if (typeof closeModal === 'function') closeModal('modalDeskSettings');
+      if (window.mjOwnerAudit) mjOwnerAudit.log('settings_changed', 'அலுவலக அமைப்புகள் மாற்றம்: ' + payload.managerName + ' • ' + payload.officePhone + ' • UPI: ' + payload.officeUpi, {});
       if (typeof showToast === 'function') showToast('✅ அலுவலக அமைப்புகள் சேமிக்கப்பட்டு உடனே புதுப்பிக்கப்பட்டது!');
     } catch (e) {
       console.error('Save settings error:', e);

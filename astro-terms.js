@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Astrologer Mandatory Terms & Conditions Gate (v1.35)
+   Murugesan Consulting Desk — Astrologer Mandatory Terms & Conditions Gate (v1.38)
    Non-dismissible acceptance gate on first login with timestamped Firestore proof
    ============================================================================ */
 (function () {
@@ -41,7 +41,7 @@
 
           <div style="padding:11px 13px;border-radius:12px;background:#FAF8F4;border:1px solid #E8DFD1;margin-bottom:10px;">
             <strong style="color:#065F46;">2. கமிஷன் பகிர்வு & ஞாயிறு பட்டுவாடா:</strong><br/>
-            • ஒவ்வொரு ஆர்டருக்கும் ஒப்புக்கொண்ட பங்கு (தற்போது <strong>${esc(sharePct)}%</strong>) மட்டுமே கணக்கிடப்படும்.<br/>
+            • ஒவ்வொரு ஆர்டருக்கும் நிர்ணயிக்கப்பட்ட ஆலோசனைத் தொகை மட்டுமே கணக்கிடப்படும்.<br/>
             • வாடிக்கையாளருக்குப் பலன் வெற்றிகரமாக வழங்கப்பட்ட (Delivered) ஆர்டர்களுக்கு மட்டுமே ஒவ்வொரு ஞாயிற்றுக்கிழமையும் UPI மூலம் பட்டுவாடா செய்யப்படும். ரத்து செய்யப்பட்ட அல்லது வழங்கப்படாத ஆர்டர்களுக்குப் பங்கு கிடையாது.
           </div>
 

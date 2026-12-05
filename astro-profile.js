@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Astrologer Interactive Profile (Insta/FB Style) v1.35
+   Murugesan Consulting Desk — Astrologer Interactive Profile (Insta/FB Style) v1.38
    Cover Themes, Circular DP Auto-Compress, Availability Toggle, Bio, Specialties
    ============================================================================ */
 (function () {
@@ -195,6 +195,7 @@
     const theme = COVER_THEMES[p.coverTheme] || COVER_THEMES.emerald;
     const avail = AVAIL_MAP[p.availabilityStatus] || AVAIL_MAP.online;
     const deliveredCount = (orders || []).filter(o => o.status === 'delivered').length;
+    const totalEarnedAmt = (orders || []).filter(o => o.status === 'delivered').reduce((s, o) => s + (Number(o.astrologerAmount) || 0), 0);
     const avatarSrc = p.photoDataUrl || './icon-astro-192.png';
 
     const themeBarHtml = showThemeBar ? `
@@ -289,7 +290,7 @@
           <div>📞 எண்: <strong>${esc(astro.phone || '—')}</strong></div>
           <div>🆔 குறியீடு: <strong>${esc(astro.code || '—')}</strong></div>
           <div>💳 UPI: <strong>${esc(astro.upi || astro.upiId || '—')}</strong></div>
-          <div>💰 பங்கு: <strong>${esc(astro.sharePct || astro.commissionPct || 50)}%</strong></div>
+          <div>✅ நிலை: <strong>செயலில்</strong></div>
         </div>
         <button type="button" onclick="if(window.mjAstroTerms) mjAstroTerms.openReadOnly();" style="margin-top:10px;width:100%;padding:9px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;color:#065F46;font-size:12px;font-weight:800;cursor:pointer;">📜 ஒப்புக்கொண்ட விதிமுறைகளைப் பார் (Terms &amp; Conditions)</button>
       </div>`;
@@ -333,8 +334,8 @@
               <div style="font-size:11px;color:#64748B;font-weight:600;">அனுபவம் (ஆண்.)</div>
             </div>
             <div>
-              <div style="font-size:17px;font-weight:800;color:#5C0B1B;">${esc(astro.sharePct || astro.commissionPct || 50)}%</div>
-              <div style="font-size:11px;color:#64748B;font-weight:600;">உங்கள் பங்கு</div>
+              <div style="font-size:16px;font-weight:800;color:#5C0B1B;">₹${totalEarnedAmt.toLocaleString('en-IN')}</div>
+              <div style="font-size:11px;color:#64748B;font-weight:600;">மொத்த வருமானம்</div>
             </div>
           </div>
 

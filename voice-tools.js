@@ -11,7 +11,7 @@
   let audioChunks = [];
   let recTimerInterval = null;
   let recSeconds = 0;
-  const MAX_REC_SECONDS = 180; // 3 mins max (~360KB at 16kbps — safe for Firestore 1MB doc limit)
+  const MAX_REC_SECONDS = 600; // 10 mins max (~600KB at 8kbps Opus — safe for Firestore 1MB doc limit)
 
   function fmtSec(s) {
     const m = Math.floor(s / 60);
@@ -121,7 +121,7 @@
         mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
           : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
       }
-      const opts = mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
+      const opts = mime ? { mimeType: mime, audioBitsPerSecond: 8000 } : { audioBitsPerSecond: 8000 };
       mediaRecorder = new MediaRecorder(stream, opts);
       audioChunks = [];
       recSeconds = 0;
@@ -140,8 +140,8 @@
         }
         const finalMime = mediaRecorder.mimeType || mime || 'audio/webm';
         const blob = new Blob(audioChunks, { type: finalMime });
-        if (blob.size > 750 * 1024) {
-          if (typeof showToast === 'function') showToast('குரல் பதிவு 750KB-ஐ விட அதிகம். தயவுசெய்து 2.5 நிமிடத்திற்குள் பதிவு செய்யவும்.');
+        if (blob.size > 720 * 1024) {
+          if (typeof showToast === 'function') showToast('குரல் பதிவு 720KB-ஐ விட அதிகம். தயவுசெய்து 10 நிமிடத்திற்குள் பதிவு செய்யவும்.');
           return;
         }
         const reader = new FileReader();
@@ -161,10 +161,10 @@
         btn.style.background = '#DC2626';
         btn.style.color = '#FFFFFF';
       }
-      if (statusEl) statusEl.textContent = '🔴 பதிவு ஆகிறது... 00:00 / 03:00';
+      if (statusEl) statusEl.textContent = '🔴 பதிவு ஆகிறது... 00:00 / 10:00';
       recTimerInterval = setInterval(() => {
         recSeconds++;
-        if (statusEl) statusEl.textContent = '🔴 பதிவு ஆகிறது... ' + fmtSec(recSeconds) + ' / 03:00';
+        if (statusEl) statusEl.textContent = '🔴 பதிவு ஆகிறது... ' + fmtSec(recSeconds) + ' / 10:00';
         if (recSeconds >= MAX_REC_SECONDS && mediaRecorder && mediaRecorder.state === 'recording') {
           mediaRecorder.stop();
         }

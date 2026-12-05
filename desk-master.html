@@ -579,7 +579,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.35</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.38</span>
         </div>
       </div>
     </header>
@@ -677,7 +677,7 @@
             <h2 style="font-size:17px;font-weight:800;color:var(--maroon);">ஜோதிடர் குழு (Panel Astrologers)</h2>
             <p style="font-size:12px;color:var(--muted);">ஒப்பந்தம் செய்த நம்பகமான ஜோதிடர்களை இங்கே சேர்த்து PIN வழங்கலாம்.</p>
           </div>
-          <button class="btn-sm btn-primary" onclick="openAstroModal()">＋ புதிய ஜோதிடர் சேர்</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-sm btn-emerald" onclick="mjDeskAnalytics.open('astrologers')">📊 செயல்திறன் Graph</button><button class="btn-sm btn-primary" onclick="openAstroModal()">＋ புதிய ஜோதிடர் சேர்</button></div>
         </div>
         <div id="astrosList" class="card-list"></div>
       </section>
@@ -1078,8 +1078,17 @@
         <button type="button" class="menu-action-btn" style="border-color:#F59E0B;background:#FFFBEB;color:#92400E;" onclick="closeModal('modalQuickMenu');mjDeskSettings.openModal();">
           <span>⚙️ அலுவலக அமைப்புகள் (பெயர், எண், UPI, விதிகள்)</span><span>→</span>
         </button>
+        <button type="button" class="menu-action-btn" style="border-color:#A7F3D0;background:#ECFDF5;color:#065F46;" onclick="closeModal('modalQuickMenu');mjDeskAnalytics.open('social');">
+          <span>📊 சமூக வலைத்தள பகுப்பாய்வு (Graph)</span><span>→</span>
+        </button>
+        <button type="button" class="menu-action-btn" style="border-color:#BFDBFE;background:#EFF6FF;color:#1E40AF;" onclick="closeModal('modalQuickMenu');mjDeskAnalytics.open('astrologers');">
+          <span>👳 ஜோதிடர் செயல்திறன் &amp; நம்பகத்தன்மை Graph</span><span>→</span>
+        </button>
         <button type="button" class="menu-action-btn" id="btnOpenManagers" style="display:none;" onclick="closeModal('modalQuickMenu');openManagersModal();">
           <span>👔 மேலாளர்கள் (Staff ID &amp; Password)</span><span>→</span>
+        </button>
+        <button type="button" class="menu-action-btn" id="btnOpenOwnerAudit" style="display:none;border-color:#C7D2FE;background:#EEF2FF;color:#3730A3;" onclick="closeModal('modalQuickMenu');mjOwnerAudit.open();">
+          <span>🕵️ உரிமையாளர் தணிக்கை (Owner Audit Log)</span><span>→</span>
         </button>
         <button type="button" class="menu-action-btn" onclick="closeModal('modalQuickMenu');mjMasterLock.openSettingsModal();">
           <span>🔒 ஆப் பாதுகாப்பு பூட்டு (PIN &amp; Fingerprint)</span><span>→</span>
@@ -1265,6 +1274,7 @@
           state.currentManagerName = 'உரிமையாளர்';
           document.getElementById('roleSubtitle').textContent = 'Owner Command Center • Zero-Leak Vault';
           document.getElementById('btnOpenManagers').style.display = 'flex';
+          const audBtn = document.getElementById('btnOpenOwnerAudit'); if (audBtn) audBtn.style.display = 'flex';
           document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = '');
         } else {
           // Verify active Manager in desk_managers/{uid}
@@ -1281,6 +1291,7 @@
             state.currentManagerName = md.name || 'மேலாளர்';
             document.getElementById('roleSubtitle').textContent = '👔 மேலாளர்: ' + state.currentManagerName + ' • Desk Access';
             document.getElementById('btnOpenManagers').style.display = 'none';
+            const audBtn = document.getElementById('btnOpenOwnerAudit'); if (audBtn) audBtn.style.display = 'none';
             // Full Partner Access: show Payouts tab too
             document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = '');
           } catch (e) {
@@ -1832,7 +1843,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.35)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.38)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -2118,6 +2129,7 @@
         });
 
         await batch.commit();
+        if (window.mjOwnerAudit) mjOwnerAudit.log('order_created', 'புதிய ஆர்டர் ' + orderId + ' • ' + fullName + ' • கட்டணம்: ₹' + fee + ' • ஜோதிடர்: ' + (astro.name || ''), { orderId, fee });
         if (window._pendingOrderChartPhoto) autoPruneAstrologerPhotos(astroId);
         clearOrderChartPhoto();
         closeModal('modalNewOrder');
@@ -2559,9 +2571,39 @@
         return;
       }
 
-      box.innerHTML = state.astrologers.map(a => {
+      const acceptedSet = ['accepted', 'in_progress', 'review', 'delivered'];
+      const rankedAstros = state.astrologers.map(a => {
         const myOrders = state.publicOrders.filter(o => o.astrologerId === a.id && o.status !== 'cancelled');
+        const acceptedCnt = myOrders.filter(o => acceptedSet.includes(o.status)).length;
+        const declinedCnt = myOrders.filter(o => o.status === 'declined').length;
         const delivered = myOrders.filter(o => o.status === 'delivered');
+        const decided = acceptedCnt + declinedCnt;
+        const accPct = decided > 0 ? Math.round((acceptedCnt / decided) * 100) : (myOrders.length > 0 ? 100 : 0);
+        return { a, myOrders, acceptedCnt, declinedCnt, delivered, accPct };
+      }).sort((x, y) => y.acceptedCnt - x.acceptedCnt || y.delivered.length - x.delivered.length);
+
+      box.innerHTML = rankedAstros.map((item, rankIdx) => {
+        const { a, myOrders, acceptedCnt, declinedCnt, delivered, accPct } = item;
+        const rankBadge = rankIdx === 0 && acceptedCnt > 0 ? '🥇 #1 அதிகம்' : (rankIdx === 1 && acceptedCnt > 0 ? '🥈 #2' : (rankIdx === 2 && acceptedCnt > 0 ? '🥉 #3' : '#' + (rankIdx + 1)));
+        const perfStripHtml = `
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px;padding:8px 6px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;text-align:center;">
+            <div>
+              <div style="font-size:14px;font-weight:800;color:#047857;">${acceptedCnt}</div>
+              <div style="font-size:10px;color:#64748B;font-weight:700;">✅ ஏற்றவை</div>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:#1D4ED8;">${delivered.length}</div>
+              <div style="font-size:10px;color:#64748B;font-weight:700;">📦 முடித்தவை</div>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:${declinedCnt > 0 ? '#DC2626' : '#64748B'};">${declinedCnt}</div>
+              <div style="font-size:10px;color:#64748B;font-weight:700;">❌ மறுத்தவை</div>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:800;color:${accPct >= 80 ? '#047857' : (accPct >= 50 ? '#B45309' : '#DC2626')};">${accPct}%</div>
+              <div style="font-size:10px;color:#64748B;font-weight:700;">${rankBadge}</div>
+            </div>
+          </div>`;
         const pendingAmt = delivered.filter(o => o.payoutStatus !== 'paid').reduce((s, o) => s + (Number(o.astrologerAmount) || 0), 0);
         const availLbl = a.availabilityStatus === 'busy' ? '🟡 பிஸி' : (a.availabilityStatus === 'leave' ? '🔴 விடுப்பு' : '🟢 ஆன்லைன்');
         const availBg = a.availabilityStatus === 'busy' ? '#FFFBEB' : (a.availabilityStatus === 'leave' ? '#FEF2F2' : '#ECFDF5');
@@ -2611,6 +2653,7 @@
               ${a.active !== false ? '🟢 செயலில்' : '🔴 நிறுத்தம்'}
             </span>
           </div>
+          ${perfStripHtml}
           ${profileCardHtml}
           <div class="meta-row">
             <span>📞 ${esc(a.phone)}</span>
@@ -2696,6 +2739,7 @@
         await db.collection('desk_astrologers').doc(docId).set(payload, { merge: true });
         closeModal('modalAstro');
         showToast('✅ ஜோதிடர் விவரம் சேமிக்கப்பட்டது!');
+        if (window.mjOwnerAudit) mjOwnerAudit.log('astro_saved', (editId ? 'ஜோதிடர் திருத்தம்: ' : 'புதிய ஜோதிடர்: ') + name + ' (' + phone + ') • பங்கு: ' + payload.sharePct + '%', { docId });
       } catch (e) {
         console.error('saveAstrologer failed:', e);
         showToast('❌ சேமிக்க முடியவில்லை: ' + (e.code === 'permission-denied' ? 'Firestore Rules அனுமதி இல்லை — isDeskAdmin சரிபார்க்கவும்' : (e.message || e.code)));
@@ -2705,7 +2749,7 @@
     function shareAstroCredentials(astroId) {
       const a = state.astrologers.find(x => x.id === astroId);
       if (!a) return;
-      const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n📲 ஆப் பெயர்: MJ ஜோதிடர்\n📱 உள்நுழைவு எண் (ID): ${a.phone}\n🔑 ரகசிய PIN (Password): ${a.pin}\n💰 உங்கள் பங்கு: ${a.sharePct || 60}% (ஞாயிறு தோறும் UPI பட்டுவாடா)\n\n— ${(window.mjDeskSettings ? mjDeskSettings.get().brandName : 'முருகேசன் ஜோதிடம்')} (${(window.mjDeskSettings ? mjDeskSettings.get().managerName : 'ஜெ. கரண் BE, DA.')} • 📞 ${(window.mjDeskSettings ? mjDeskSettings.get().officePhone : '9789637343')})`;
+      const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n📲 ஆப் பெயர்: MJ ஜோதிடர்\n📱 உள்நுழைவு எண் (ID): ${a.phone}\n🔑 ரகசிய PIN (Password): ${a.pin}\n💰 ஒவ்வொரு ஆர்டருக்குமான உங்கள் ஆலோசனைத் தொகை ஞாயிறு தோறும் UPI-இல் பட்டுவாடா செய்யப்படும்\n\n— ${(window.mjDeskSettings ? mjDeskSettings.get().brandName : 'முருகேசன் ஜோதிடம்')} (${(window.mjDeskSettings ? mjDeskSettings.get().managerName : 'ஜெ. கரண் BE, DA.')} • 📞 ${(window.mjDeskSettings ? mjDeskSettings.get().officePhone : '9789637343')})`;
       window.open('https://wa.me/91' + a.phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
@@ -2918,11 +2962,13 @@
       // handled cleanly by desk-updater.js
     }
   </script>
-  <script src="./tanglish-engine.js?v=1.35"></script>
-  <script src="./voice-tools.js?v=1.35"></script>
-  <script src="./master-lock.js?v=1.35"></script>
-  <script src="./notify-engine.js?v=1.35"></script>
-  <script src="./desk-settings.js?v=1.35"></script>
-  <script src="./desk-playbook.js?v=1.35"></script>
+  <script src="./tanglish-engine.js?v=1.38"></script>
+  <script src="./voice-tools.js?v=1.38"></script>
+  <script src="./master-lock.js?v=1.38"></script>
+  <script src="./notify-engine.js?v=1.38"></script>
+  <script src="./desk-settings.js?v=1.38"></script>
+  <script src="./desk-playbook.js?v=1.38"></script>
+  <script src="./desk-analytics.js?v=1.38"></script>
+  <script src="./owner-audit.js?v=1.38"></script>
 </body>
 </html>
