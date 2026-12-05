@@ -135,11 +135,46 @@
     }, 600);
   });
 
+
+  const MJ_VAPID_KEY = "BO6-zdnw8yCMMU2-LVfX4vBMD11U7Ii5jVOnENbHKvSUF-wRuUwXmztUIMwr_Kf_td2fCfeqNGLsvtlz4k-jljI";
+  const MJ_PUSH_WORKER = "https://murugesan-razorpay-worker.karan812291.workers.dev";
+
+  async function registerFcm(role, userId, app) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (typeof firebase === 'undefined' || !firebase.messaging) return;
+      const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+      const messaging = firebase.messaging();
+      const token = await messaging.getToken({ vapidKey: MJ_VAPID_KEY, serviceWorkerRegistration: reg });
+      if (token && userId) {
+        await fetch(MJ_PUSH_WORKER + '/push/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, role, userId: String(userId), app: app || 'desk' })
+        });
+      }
+    } catch (e) {
+      console.warn('[MJ FCM Desk]', e && e.message ? e.message : e);
+    }
+  }
+
+  function pushRemote(opts) {
+    try {
+      fetch(MJ_PUSH_WORKER + '/push/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(opts || {})
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
   window.mjNotify = {
     requestPermission,
     send,
     updateBanner,
     playChime,
-    showUnblockGuideModal
+    showUnblockGuideModal,
+    registerFcm,
+    pushRemote
   };
 })();

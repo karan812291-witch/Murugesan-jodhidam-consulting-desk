@@ -14,6 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <style>
     :root {
       --maroon: #5C0B1B;
@@ -1052,6 +1053,7 @@
         document.getElementById('appShell').style.display = 'block';
         startRealtimeListeners();
         if (window.mjMasterLock) mjMasterLock.initOnAuth();
+        if (window.mjNotify && mjNotify.registerFcm) setTimeout(() => mjNotify.registerFcm('desk_owner', 'owner', 'desk'), 1200);
       } else {
         document.getElementById('authScreen').style.display = 'flex';
         document.getElementById('appShell').style.display = 'none';
@@ -1522,6 +1524,7 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       showToast('✅ Call நேரம் உறுதி செய்யப்பட்டது! இப்போது இருவருக்கும் WhatsApp அறிவிப்பு அனுப்பலாம்.');
+      if (window.mjNotify && mjNotify.pushRemote && o.astrologerId) mjNotify.pushRemote({ targetRole: 'desk_astrologer', targetUserId: o.astrologerId, title: '📞 Call நேரம் உறுதி!', body: 'ஆர்டர் ' + orderId + ' • ' + finalDate + ' ' + finalTime, url: location.href.replace(/[^/]*$/, 'astrologer.html'), icon: location.href.replace(/[^/]*$/, 'icon-astro-192.png') });
       setTimeout(() => openOrderDetail(orderId), 250);
     }
 
@@ -1645,6 +1648,7 @@
         await batch.commit();
         closeModal('modalNewOrder');
         showToast('✅ ஆர்டர் ' + orderId + ' பாதுகாப்பாகப் பதிவு செய்யப்பட்டது!');
+        if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_astrologer', targetUserId: astroId, title: '🆕 புதிய ஆலோசனை ஆர்டர்!', body: 'ஆர்டர் ' + orderId + ' • ' + document.getElementById('ordService').value + ' • உங்கள் பங்கு: ₹' + astAmt, url: location.href.replace(/[^/]*$/, 'astrologer.html'), icon: location.href.replace(/[^/]*$/, 'icon-astro-192.png') });
       } catch (e) {
         console.error(e);
         showToast('பிழை: ' + (e.message || e.code));
@@ -1938,6 +1942,7 @@
           });
           closeModal('modalOrderDetail');
           showToast('📩 ஜோதிடருக்கு நீக்க ஒப்புதல் கோரிக்கை அனுப்பப்பட்டது! அவர் OK கொடுத்ததும் இரு ஆப்களிலும் நீங்கும்.');
+          if (window.mjNotify && mjNotify.pushRemote && o.astrologerId) mjNotify.pushRemote({ targetRole: 'desk_astrologer', targetUserId: o.astrologerId, title: '🗑️ ஆர்டர் நீக்க ஒப்புதல் தேவை!', body: 'ஆர்டர் ' + orderId + '-ஐ நீக்க உரிமையாளர் அனுமதி கேட்டுள்ளார்.', url: location.href.replace(/[^/]*$/, 'astrologer.html'), icon: location.href.replace(/[^/]*$/, 'icon-astro-192.png') });
         } catch (e) {
           showToast('பிழை: ' + (e.message || e.code));
         }

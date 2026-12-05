@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
   <style>
     :root {
       --maroon: #5C0B1B;
@@ -435,6 +436,7 @@
       document.getElementById('appShell').style.display = 'block';
       document.getElementById('astroHeaderName').textContent = currentAstro.name;
       document.getElementById('astroHeaderSub').textContent = `${currentAstro.code || 'PANEL'} • பங்கு: ${currentAstro.sharePct || 60}%`;
+      if (window.mjNotify && mjNotify.registerFcm && currentAstro && currentAstro.id) setTimeout(() => mjNotify.registerFcm('desk_astrologer', currentAstro.id, 'desk'), 1200);
 
       unsubs.forEach(u => { try { u(); } catch(e) {} });
       unsubs = [];
@@ -618,6 +620,7 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         showToast('✅ ஆர்டரை ஏற்றுக்கொண்டீர்கள்! இப்போது பலன் எழுதலாம்.');
+        if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_owner', targetUserId: 'owner', title: '👍 ஆர்டர் ஏற்கப்பட்டது', body: (currentAstro.name || 'ஜோதிடர்') + ' ஆர்டர் ' + orderId + '-ஐ ஏற்றுக்கொண்டார்.', url: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/desk-master.html', icon: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/icon-master-192.png' });
       } catch (e) {
         showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
       }
@@ -676,6 +679,7 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         showToast('📅 உங்கள் இலவச Call நேரம் உரிமையாளருக்கு அனுப்பப்பட்டது!');
+        if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_owner', targetUserId: 'owner', title: '📞 ஜோதிடர் Call நேரம் அனுப்பியுள்ளார்', body: 'ஆர்டர் ' + orderId + ' • ' + d + ' ' + t12, url: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/desk-master.html', icon: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/icon-master-192.png' });
       } catch (e) {
         showToast('பிழை: ' + (e.message || 'மீண்டும் முயற்சிக்கவும்'));
       }
@@ -770,6 +774,7 @@
       });
       closeWorkModal();
       showToast('📤 பலன் உரிமையாளர் சரிபார்ப்புக்கு வெற்றிகரமாக அனுப்பப்பட்டது!');
+      if (window.mjNotify && mjNotify.pushRemote) mjNotify.pushRemote({ targetRole: 'desk_owner', targetUserId: 'owner', title: '🔍 பலன் சமர்ப்பிக்கப்பட்டது!', body: (currentAstro.name || 'ஜோதிடர்') + ' ஆர்டர் ' + activeOrderId + ' பலனை அனுப்பியுள்ளார்.', url: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/desk-master.html', icon: 'https://karan812291-witch.github.io/Murugesan-jodhidam-consulting-desk/icon-master-192.png' });
     }
 
     // PERSISTENT AUTO-RESTORE SESSION (Stays logged in until user taps Logout!)
