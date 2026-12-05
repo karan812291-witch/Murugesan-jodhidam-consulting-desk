@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mj-consulting-desk-v1.33';
+const CACHE_NAME = 'mj-consulting-desk-v1.35';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const CORE_ASSETS = [
   './desk-updater.js',
   './desk-playbook.js',
   './astro-profile.js',
+  './desk-settings.js',
+  './astro-terms.js',
   './manifest.json',
   './manifest-master.json',
   './manifest-astrologer.json',

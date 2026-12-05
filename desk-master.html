@@ -579,7 +579,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.33</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.35</span>
         </div>
       </div>
     </header>
@@ -1075,6 +1075,9 @@
         <button class="modal-close" onclick="closeModal('modalQuickMenu')">×</button>
       </div>
       <div class="modal-body" style="gap:10px;">
+        <button type="button" class="menu-action-btn" style="border-color:#F59E0B;background:#FFFBEB;color:#92400E;" onclick="closeModal('modalQuickMenu');mjDeskSettings.openModal();">
+          <span>⚙️ அலுவலக அமைப்புகள் (பெயர், எண், UPI, விதிகள்)</span><span>→</span>
+        </button>
         <button type="button" class="menu-action-btn" id="btnOpenManagers" style="display:none;" onclick="closeModal('modalQuickMenu');openManagersModal();">
           <span>👔 மேலாளர்கள் (Staff ID &amp; Password)</span><span>→</span>
         </button>
@@ -1829,7 +1832,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.33)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.35)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -2134,7 +2137,7 @@
       if (!o) return;
       const astro = state.astrologers.find(a => a.id === o.astrologerId);
       if (!astro || !astro.phone) { showToast('ஜோதிடர் தொலைபேசி எண் இல்லை'); return; }
-      const msg = `🙏 வணக்கம் ${astro.name},\n\nமுருகேசன் ஜோதிடம் சார்பாக உங்களுக்கு புதிய ஆலோசனை ஆர்டர் ஒதுக்கப்பட்டுள்ளது:\n\n🆔 ஆர்டர் எண்: ${o.id}\n🔮 சேவை: ${o.service}\n⏱️ காலக்கெடு: ${o.deadline}\n💰 உங்கள் பங்கு: ₹${o.astrologerAmount}\n\n📲 "MJ ஜோதிடர்" ஆப்-ஐத் திறந்து பிறந்த விவரங்களைப் பார்த்துப் பலன் சமர்ப்பிக்கவும்.\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
+      const msg = `🙏 வணக்கம் ${astro.name},\n\nமுருகேசன் ஜோதிடம் சார்பாக உங்களுக்கு புதிய ஆலோசனை ஆர்டர் ஒதுக்கப்பட்டுள்ளது:\n\n🆔 ஆர்டர் எண்: ${o.id}\n🔮 சேவை: ${o.service}\n⏱️ காலக்கெடு: ${o.deadline}\n💰 உங்கள் பங்கு: ₹${o.astrologerAmount}\n\n📲 "MJ ஜோதிடர்" ஆப்-ஐத் திறந்து பிறந்த விவரங்களைப் பார்த்துப் பலன் சமர்ப்பிக்கவும்.\n\n— ${(window.mjDeskSettings ? mjDeskSettings.get().brandName : 'முருகேசன் ஜோதிடம்')} (${(window.mjDeskSettings ? mjDeskSettings.get().managerName : 'ஜெ. கரண் BE, DA.')} • 📞 ${(window.mjDeskSettings ? mjDeskSettings.get().officePhone : '9789637343')})`;
       window.open('https://wa.me/91' + astro.phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
@@ -2614,7 +2617,7 @@
             <span>🔑 PIN: <strong>${esc(a.pin)}</strong></span>
             <span>💳 UPI: ${esc(a.upi || '—')}</span>
             <span>📊 பங்கு: <strong>${a.sharePct || 60}%</strong></span>
-            <span>${a.agreed ? '✅ ஒப்பந்தம் ஒப்புதல்' : '⏳ ஒப்பந்தம் நிலுவை'}</span>
+            <span>${a.termsAccepted ? ('✅ விதிமுறைகள் ஒப்புதல்' + (a.termsAcceptedAt ? ' (' + fmtDate(a.termsAcceptedAt) + ')' : '')) : (a.agreed ? '✅ ஒப்பந்தம் ஒப்புதல்' : '⏳ விதிமுறைகள் நிலுவை')}</span>
           </div>
           <div class="meta-row" style="margin-top:6px;">
             <span>🔮 சிறப்பு: ${esc(a.specialty || 'ஜாதகம்')}</span>
@@ -2656,7 +2659,26 @@
         showToast('பெயர், 10 இலக்க எண் & 4 இலக்க PIN அவசியம்!');
         return;
       }
+      // Duplicate Phone Number Guard: prevent overwriting an existing astrologer account
+      const dupLocal = state.astrologers.find(a => String(a.phone || '').replace(/\D/g, '') === phone && a.id !== editId);
+      if (dupLocal) {
+        const msg = '⚠️ இந்த எண் (' + phone + ') ஏற்கனவே "' + (dupLocal.name || 'ஜோதிடர்') + '" (' + (dupLocal.code || 'AST') + ') கணக்கில் உள்ளது! (Already Exists)\n\nபுதிய கணக்கு உருவாக்க முடியாது — விவரம் மாற்ற "✏️ திருத்து" பயன்படுத்தவும்.';
+        alert(msg);
+        showToast('⚠️ இந்த எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது (Already Exists)!');
+        return;
+      }
       const docId = editId || ('ast_' + phone);
+      if (!editId) {
+        try {
+          const existingSnap = await db.collection('desk_astrologers').doc(docId).get();
+          if (existingSnap.exists) {
+            const ex = existingSnap.data() || {};
+            alert('⚠️ இந்த எண் (' + phone + ') ஏற்கனவே "' + (ex.name || 'ஜோதிடர்') + '" கணக்கில் பதிவு செய்யப்பட்டுள்ளது! (Already Exists)');
+            showToast('⚠️ இந்த எண் ஏற்கனவே உள்ளது (Already Exists)!');
+            return;
+          }
+        } catch (e) {}
+      }
       const payload = {
         name,
         code: document.getElementById('astCode').value.trim() || 'AST',
@@ -2683,7 +2705,7 @@
     function shareAstroCredentials(astroId) {
       const a = state.astrologers.find(x => x.id === astroId);
       if (!a) return;
-      const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n📲 ஆப் பெயர்: MJ ஜோதிடர்\n📱 உள்நுழைவு எண் (ID): ${a.phone}\n🔑 ரகசிய PIN (Password): ${a.pin}\n💰 உங்கள் பங்கு: ${a.sharePct || 60}% (ஞாயிறு தோறும் UPI பட்டுவாடா)\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
+      const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n📲 ஆப் பெயர்: MJ ஜோதிடர்\n📱 உள்நுழைவு எண் (ID): ${a.phone}\n🔑 ரகசிய PIN (Password): ${a.pin}\n💰 உங்கள் பங்கு: ${a.sharePct || 60}% (ஞாயிறு தோறும் UPI பட்டுவாடா)\n\n— ${(window.mjDeskSettings ? mjDeskSettings.get().brandName : 'முருகேசன் ஜோதிடம்')} (${(window.mjDeskSettings ? mjDeskSettings.get().managerName : 'ஜெ. கரண் BE, DA.')} • 📞 ${(window.mjDeskSettings ? mjDeskSettings.get().officePhone : '9789637343')})`;
       window.open('https://wa.me/91' + a.phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
@@ -2896,10 +2918,11 @@
       // handled cleanly by desk-updater.js
     }
   </script>
-  <script src="./tanglish-engine.js?v=1.33"></script>
-  <script src="./voice-tools.js?v=1.33"></script>
-  <script src="./master-lock.js?v=1.33"></script>
-  <script src="./notify-engine.js?v=1.33"></script>
-  <script src="./desk-playbook.js?v=1.33"></script>
+  <script src="./tanglish-engine.js?v=1.35"></script>
+  <script src="./voice-tools.js?v=1.35"></script>
+  <script src="./master-lock.js?v=1.35"></script>
+  <script src="./notify-engine.js?v=1.35"></script>
+  <script src="./desk-settings.js?v=1.35"></script>
+  <script src="./desk-playbook.js?v=1.35"></script>
 </body>
 </html>

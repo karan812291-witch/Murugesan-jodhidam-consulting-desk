@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.33)
+   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.35)
    1-Tap Copy & WhatsApp Scripts for Owner & Managers
    ============================================================================ */
 (function () {
@@ -147,6 +147,16 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
   let activeSubTab = 'customer';
   let activeCat = 'marriage';
 
+  function applyOfficeVars(txt) {
+    const s = (window.mjDeskSettings && typeof window.mjDeskSettings.get === 'function') ? window.mjDeskSettings.get() : null;
+    if (!s) return txt;
+    return String(txt || '')
+      .replace(/9789637343/g, s.officePhone || '9789637343')
+      .replace(/சங்கராபுரம், கள்ளக்குறிச்சி/g, s.officeAddress || 'சங்கராபுரம், கள்ளக்குறிச்சி')
+      .replace(/காலை 9:00 – இரவு 8:00/g, s.officeHours || 'காலை 9:00 – இரவு 8:00')
+      .replace(/முருகேசன் ஜோதிடம்/g, s.brandName || 'முருகேசன் ஜோதிடம்');
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -196,13 +206,13 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
   <div class="hdr">
     <div>
       <div class="brand-title">முருகேசன் ஜோதிடம்</div>
-      <div class="brand-sub">பாரம்பரிய வள்ளுவர் குல ஜோதிடர்கள் • சங்கராபுரம், கள்ளக்குறிச்சி</div>
+      <div class="brand-sub">பாரம்பரிய வள்ளுவர் குல ஜோதிடர்கள் • ${esc(applyOfficeVars("சங்கராபுரம், கள்ளக்குறிச்சி"))}</div>
     </div>
     <div class="doc-badge">${esc(docTitle)}<br><span style="font-size:10px;font-weight:600;">தேதி: ${esc(today)}</span></div>
   </div>
   ${bodyHtml}
   <div class="ftr">
-    <span>📞 அதிகாரப்பூர்வ ஆலோசனை மையம்: 9789637343 (காலை 9:00 – இரவு 8:00)</span>
+    <span>📞 ${esc(applyOfficeVars("அதிகாரப்பூர்வ ஆலோசனை மையம்: 9789637343 (காலை 9:00 – இரவு 8:00)"))}</span>
     <span>முருகேசன் ஜோதிடம் — வழிகாட்டி</span>
   </div>
 </body>
@@ -266,7 +276,7 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
     return `
       <div class="${cls}">
         <div class="pb-title">${esc(title)}</div>
-        <textarea id="${id}" rows="${lines}" class="pb-textarea">${esc(text)}</textarea>
+        <textarea id="${id}" rows="${lines}" class="pb-textarea">${esc(applyOfficeVars(text))}</textarea>
         <div class="pb-actions" style="grid-template-columns:1.25fr 0.9fr 0.85fr;">
           <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('${id}')">📲 WhatsApp</button>
           <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('${id}')">📋 நகலெடு</button>
