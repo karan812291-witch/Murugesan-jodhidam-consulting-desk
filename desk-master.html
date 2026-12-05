@@ -579,7 +579,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.26</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.28</span>
         </div>
       </div>
     </header>
@@ -906,7 +906,8 @@
         <div class="form-grid two">
           <div class="field">
             <label>ஜோதிடர் ஒதுக்கீடு *</label>
-            <select id="ordAstroSelect" onchange="onOrderAstroChange()"></select>
+            <select id="ordAstroSelect" onchange="onOrderAstroChange(); if(window.updateAstroAvailHint) updateAstroAvailHint();"></select>
+            <div id="ordAstroAvailHint" style="margin-top:6px;font-size:12px;font-weight:700;display:none;padding:7px 10px;border-radius:9px;"></div>
           </div>
           <div class="field">
             <label>வாடிக்கையாளர் கட்டணம் (₹) *</label>
@@ -1828,7 +1829,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.26)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.28)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -1912,10 +1913,37 @@
         openAstroModal();
         return;
       }
-      sel.innerHTML = activeAstros.map(a => {
+      const availRank = { online: 0, busy: 1, leave: 2 };
+      const sortedAstros = activeAstros.slice().sort((a, b) => (availRank[a.availabilityStatus || 'online'] ?? 0) - (availRank[b.availabilityStatus || 'online'] ?? 0));
+      sel.innerHTML = sortedAstros.map(a => {
+        const st = a.availabilityStatus || 'online';
+        const stTxt = st === 'busy' ? '🟡 பிஸி' : (st === 'leave' ? '🔴 விடுப்பு' : '🟢 ஆன்லைன்');
         const busyCnt = state.publicOrders.filter(o => o.astrologerId === a.id && ['assigned','accepted','in_progress'].includes(o.status)).length;
-        return `<option value="${esc(a.id)}" data-share="${a.sharePct || 60}">${esc(a.name)} (${esc(a.specialty || 'ஜாதகம்')}) • நிலுவை: ${busyCnt} • ${a.sharePct || 60}%</option>`;
+        const notePart = a.availabilityNote ? ' • ' + a.availabilityNote : '';
+        return `<option value="${esc(a.id)}" data-share="${a.sharePct || 60}">${stTxt} • ${esc(a.name)} (${esc(a.specialty || 'ஜாதகம்')}) • நிலுவை: ${busyCnt} • ${a.sharePct || 60}%${esc(notePart)}</option>`;
       }).join('');
+      window.updateAstroAvailHint = function() {
+        const hint = document.getElementById('ordAstroAvailHint');
+        if (!hint) return;
+        const chosen = state.astrologers.find(x => x.id === sel.value);
+        if (!chosen) { hint.style.display = 'none'; return; }
+        const st = chosen.availabilityStatus || 'online';
+        const note = chosen.availabilityNote ? ' — ' + chosen.availabilityNote : '';
+        if (st === 'leave') {
+          hint.style.display = 'block';
+          hint.style.background = '#FEF2F2'; hint.style.color = '#B91C1C'; hint.style.border = '1px solid #FECACA';
+          hint.textContent = '🔴 எச்சரிக்கை: ' + chosen.name + ' தற்போது விடுப்பில் உள்ளார்' + note;
+        } else if (st === 'busy') {
+          hint.style.display = 'block';
+          hint.style.background = '#FFFBEB'; hint.style.color = '#B45309'; hint.style.border = '1px solid #FDE68A';
+          hint.textContent = '🟡 குறிப்பு: ' + chosen.name + ' தற்போது பிஸியாக உள்ளார்' + note;
+        } else {
+          hint.style.display = 'block';
+          hint.style.background = '#ECFDF5'; hint.style.color = '#047857'; hint.style.border = '1px solid #A7F3D0';
+          hint.textContent = '🟢 ' + chosen.name + ' ஆன்லைனில் உள்ளார் — ஆர்டர் ஏற்கத் தயார்' + note;
+        }
+      };
+      window.updateAstroAvailHint();
       document.getElementById('ordCustName').value = '';
       document.getElementById('ordCustPhone').value = '';
       document.getElementById('ordPayRef').value = '';
@@ -2158,7 +2186,7 @@
         <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <span style="font-size:12px;font-weight:800;color:#92400E;">🔄 வேறு ஜோதிடருக்கு மாற்று:</span>
           <select id="reassignAstroSel" style="flex:1;min-width:170px;padding:7px 10px;border-radius:8px;border:1px solid #F59E0B;font-size:12.5px;background:#fff;">
-            ${state.astrologers.filter(a => a.active !== false).map(a => `<option value="${esc(a.id)}" ${a.id === o.astrologerId ? 'selected' : ''}>${esc(a.name)} (${a.sharePct || 60}%)</option>`).join('')}
+            ${state.astrologers.filter(a => a.active !== false).map(a => { const st = a.availabilityStatus || 'online'; const stTxt = st === 'busy' ? '🟡 பிஸி' : (st === 'leave' ? '🔴 விடுப்பு' : '🟢 ஆன்லைன்'); return `<option value="${esc(a.id)}" ${a.id === o.astrologerId ? 'selected' : ''}>${stTxt} • ${esc(a.name)} (${a.sharePct || 60}%)</option>`; }).join('')}
           </select>
           <button class="btn-sm btn-gold" onclick="reassignOrderAstrologer('${esc(o.id)}')">மாற்று</button>
           ${o.paymentStatus === 'pending' ? `<button class="btn-sm btn-emerald" onclick="markOrderPaid('${esc(o.id)}')">💰 கட்டணம் Paid குறி</button>` : ''}
@@ -2540,19 +2568,52 @@
         const availLbl = a.availabilityStatus === 'busy' ? '🟡 பிஸி' : (a.availabilityStatus === 'leave' ? '🔴 விடுப்பு' : '🟢 ஆன்லைன்');
         const availBg = a.availabilityStatus === 'busy' ? '#FFFBEB' : (a.availabilityStatus === 'leave' ? '#FEF2F2' : '#ECFDF5');
         const availCl = a.availabilityStatus === 'busy' ? '#B45309' : (a.availabilityStatus === 'leave' ? '#B91C1C' : '#047857');
-        const avImg = a.photoDataUrl ? `<img src="${a.photoDataUrl}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #047857;vertical-align:middle;margin-right:8px;" />` : '';
-        return `<div class="order-card">
+        const coverMap = {
+          emerald: 'linear-gradient(90deg,#064E3B,#10B981)',
+          maroon:  'linear-gradient(90deg,#5C0B1B,#B45309)',
+          gold:    'linear-gradient(90deg,#78350F,#F59E0B)',
+          night:   'linear-gradient(90deg,#0F172A,#4338CA)',
+          lotus:   'linear-gradient(90deg,#701A75,#EC4899)'
+        };
+        const coverGrad = coverMap[a.coverTheme] || coverMap.emerald;
+        const avImg = `<img src="${a.photoDataUrl || './icon-astro-192.png'}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2.5px solid #047857;background:#fff;flex-shrink:0;" />`;
+        const specsArr = Array.isArray(a.specialties) && a.specialties.length ? a.specialties : [];
+        const langsArr = Array.isArray(a.languages) && a.languages.length ? a.languages : [];
+        const hasProfileInfo = a.bio || specsArr.length || a.experienceYears || langsArr.length || a.availabilityNote || a.achievements;
+        const profUpdatedTxt = a.profileUpdatedAt ? (() => { try { return new Date(a.profileUpdatedAt).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){ return ''; } })() : '';
+        const profileCardHtml = hasProfileInfo ? `
+          <div style="margin:10px 0 6px;padding:11px 12px;border-radius:12px;background:#FAF8F4;border:1px solid #E8DFD1;font-size:12.5px;line-height:1.55;color:#334155;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:800;color:#065F46;">👤 ஜோதிடர் சுயவிவர விவரங்கள்</span>
+              ${profUpdatedTxt ? `<span style="font-size:10.5px;color:#64748B;">புதுப்பிப்பு: ${esc(profUpdatedTxt)}</span>` : ''}
+            </div>
+            ${a.availabilityNote ? `<div style="margin-bottom:6px;padding:5px 9px;border-radius:8px;background:${availBg};color:${availCl};font-weight:700;font-size:12px;">🕒 நிலைக் குறிப்பு: ${esc(a.availabilityNote)}</div>` : ''}
+            ${a.bio ? `<div style="margin-bottom:6px;"><strong>✍️ அறிமுகம்:</strong> ${esc(a.bio)}</div>` : ''}
+            ${specsArr.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">${specsArr.map(sp => `<span style="padding:3px 8px;border-radius:999px;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;font-size:11px;font-weight:700;">✨ ${esc(sp)}</span>`).join('')}</div>` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#475569;">
+              ${a.experienceYears ? `<span>🏅 அனுபவம்: <strong>${esc(a.experienceYears)} ஆண்டுகள்</strong></span>` : ''}
+              ${langsArr.length ? `<span>🗣️ மொழிகள்: <strong>${esc(langsArr.join(', '))}</strong></span>` : ''}
+            </div>
+            ${a.achievements ? `<div style="margin-top:6px;padding:6px 9px;border-radius:8px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-weight:600;font-size:12px;">🌟 ${esc(a.achievements)}</div>` : ''}
+          </div>` : '';
+        return `<div class="order-card" style="overflow:hidden;padding-top:0;">
+          <div style="height:6px;margin:0 -16px 12px;background:${coverGrad};"></div>
           <div class="order-head">
-            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
               ${avImg}
-              <span style="font-size:15.5px;font-weight:800;">${esc(a.name)}</span>
-              <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:${availBg};color:${availCl};">${availLbl}</span>
-              <span class="order-id" style="margin-left:2px;">${esc(a.code || 'AST')}</span>
+              <div style="display:flex;flex-direction:column;gap:3px;">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <span style="font-size:15.5px;font-weight:800;">${esc(a.name)}</span>
+                  <span class="order-id">${esc(a.code || 'AST')}</span>
+                </div>
+                <span style="display:inline-block;width:fit-content;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${availBg};color:${availCl};">${availLbl}</span>
+              </div>
             </div>
             <span class="status-badge ${a.active !== false ? 'st-delivered' : 'st-cancelled'}">
               ${a.active !== false ? '🟢 செயலில்' : '🔴 நிறுத்தம்'}
             </span>
           </div>
+          ${profileCardHtml}
           <div class="meta-row">
             <span>📞 ${esc(a.phone)}</span>
             <span>🔑 PIN: <strong>${esc(a.pin)}</strong></span>

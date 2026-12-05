@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Astrologer Interactive Profile (Insta/FB Style) v1.26
+   Murugesan Consulting Desk — Astrologer Interactive Profile (Insta/FB Style) v1.28
    Cover Themes, Circular DP Auto-Compress, Availability Toggle, Bio, Specialties
    ============================================================================ */
 (function () {
@@ -288,8 +288,8 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:#334155;">
           <div>📞 எண்: <strong>${esc(astro.phone || '—')}</strong></div>
           <div>🆔 குறியீடு: <strong>${esc(astro.code || '—')}</strong></div>
-          <div>💳 UPI: <strong>${esc(astro.upiId || '—')}</strong></div>
-          <div>💰 பங்கு: <strong>${esc(astro.commissionPct || 50)}%</strong></div>
+          <div>💳 UPI: <strong>${esc(astro.upi || astro.upiId || '—')}</strong></div>
+          <div>💰 பங்கு: <strong>${esc(astro.sharePct || astro.commissionPct || 50)}%</strong></div>
         </div>
       </div>`;
 
@@ -332,7 +332,7 @@
               <div style="font-size:11px;color:#64748B;font-weight:600;">அனுபவம் (ஆண்.)</div>
             </div>
             <div>
-              <div style="font-size:17px;font-weight:800;color:#5C0B1B;">${esc(astro.commissionPct || 50)}%</div>
+              <div style="font-size:17px;font-weight:800;color:#5C0B1B;">${esc(astro.sharePct || astro.commissionPct || 50)}%</div>
               <div style="font-size:11px;color:#64748B;font-weight:600;">உங்கள் பங்கு</div>
             </div>
           </div>

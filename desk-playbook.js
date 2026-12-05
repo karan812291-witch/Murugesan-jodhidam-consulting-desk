@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.26)
+   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.28)
    1-Tap Copy & WhatsApp Scripts for Owner & Managers
    ============================================================================ */
 (function () {
