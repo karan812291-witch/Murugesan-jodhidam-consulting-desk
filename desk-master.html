@@ -436,7 +436,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.20</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.21</span>
         </div>
       </div>
     </header>
@@ -557,14 +557,41 @@
         <div class="toolbar">
           <div>
             <h2 style="font-size:17px;font-weight:800;color:var(--maroon);">ஜோதிடர் குழு ஒப்பந்தம் (Panel Agreement)</h2>
-            <p style="font-size:12px;color:var(--muted);">புதிய ஜோதிடரைச் சேர்க்கும் முன் WhatsApp-இல் அனுப்பி ஒப்புதல் பெறவும்.</p>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn-sm btn-emerald" onclick="copyAgreement()">📋 WhatsApp-க்கு நகலெடு</button>
-            <button class="btn-sm btn-primary" onclick="printAgreement()">🖨️ அச்சு / PDF</button>
+            <p style="font-size:12px;color:var(--muted);">கமிஷன் % மற்றும் ஒப்பந்த வரிகளை அனுப்பும் முன் விருப்பப்படி திருத்திக்கொள்ளலாம்.</p>
           </div>
         </div>
-        <div class="agreement-paper" id="agreementText"></div>
+
+        <div style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:14px;padding:12px 14px;margin-bottom:12px;">
+          <div class="form-grid two" style="gap:10px;">
+            <div class="field" style="margin:0;">
+              <label>ஜோதிடர் பெயர் (விருப்பம்)</label>
+              <input id="agrAstroName" placeholder="எ.கா: ஜோதிடர் சரவணன்" oninput="rebuildAgreementText()" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>தொடர்பு எண் (அலுவலகம்)</label>
+              <input id="agrContactPhone" value="9789637343" oninput="rebuildAgreementText()" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>ஜோதிடர் பங்கு (%) *</label>
+              <input id="agrAstroPct" type="number" min="10" max="95" value="60" oninput="rebuildAgreementText()" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>முருகேசன் ஜோதிடம் கமிஷன் (%)</label>
+              <input id="agrOwnerPct" type="text" value="40%" readonly style="background:#F1F5F9;font-weight:800;color:var(--maroon);" />
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button type="button" class="btn-sm btn-emerald" onclick="shareAgreementWhatsApp()">📲 WhatsApp அனுப்பு</button>
+            <button type="button" class="btn-sm btn-gold" onclick="copyAgreement()">📋 நகலெடு (Copy)</button>
+            <button type="button" class="btn-sm btn-primary" onclick="printAgreement()">🖨️ அச்சு / PDF</button>
+            <button type="button" class="btn-sm btn-outline" onclick="resetAgreementDefault()">🔄 இயல்பு நிலை</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>✏️ ஒப்பந்த உரை (அனுப்பும் முன் எதை வேண்டுமானாலும் நேரடியாகத் திருத்தலாம்)</label>
+          <textarea id="agreementEditor" rows="18" class="agreement-paper" style="width:100%;font-family:inherit;line-height:1.75;font-size:13px;padding:16px;"></textarea>
+        </div>
       </section>
     </main>
 
@@ -962,7 +989,31 @@
 இவ்விதிமுறைகளை முழுமையாகப் படித்து ஒப்புக்கொள்கிறேன்.
 — முருகேசன் ஜோதிடம் ஜோதிடர் குழு`;
 
-    document.getElementById('agreementText').textContent = PANEL_AGREEMENT_TEXT;
+    function buildAgreementBody() {
+      const name = (document.getElementById('agrAstroName') && document.getElementById('agrAstroName').value.trim()) || '';
+      const phone = (document.getElementById('agrContactPhone') && document.getElementById('agrContactPhone').value.trim()) || '9789637343';
+      const aPct = Math.min(95, Math.max(10, parseInt((document.getElementById('agrAstroPct') && document.getElementById('agrAstroPct').value) || '60', 10) || 60));
+      const oPct = 100 - aPct;
+      const opEl = document.getElementById('agrOwnerPct');
+      if (opEl) opEl.value = oPct + '%';
+      let txt = PANEL_AGREEMENT_TEXT
+        .replace('7418609681', phone)
+        .replace('பொதுவாக 60% ஜோதிடர் / 40% முருகேசன் ஜோதிடம்', aPct + '% ஜோதிடர் / ' + oPct + '% முருகேசன் ஜோதிடம்');
+      if (name) txt = txt.replace('நிறுவனம்: முருகேசன் ஜோதிடம்', 'ஜோதிடர் பெயர்: ' + name + '\nநிறுவனம்: முருகேசன் ஜோதிடம்');
+      return txt;
+    }
+    function rebuildAgreementText() {
+      const ed = document.getElementById('agreementEditor');
+      if (ed) ed.value = buildAgreementBody();
+    }
+    function resetAgreementDefault() {
+      if (document.getElementById('agrAstroName')) document.getElementById('agrAstroName').value = '';
+      if (document.getElementById('agrAstroPct')) document.getElementById('agrAstroPct').value = '60';
+      if (document.getElementById('agrContactPhone')) document.getElementById('agrContactPhone').value = '9789637343';
+      rebuildAgreementText();
+      showToast('🔄 இயல்பு ஒப்பந்தம் மீட்டமைக்கப்பட்டது');
+    }
+    rebuildAgreementText();
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -1607,7 +1658,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.20)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.21)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -2561,16 +2612,24 @@
       downloadCSV('Murugesan_Desk_Payouts.csv', rows);
     }
 
-    // AGREEMENT ACTIONS
+    // AGREEMENT ACTIONS (Uses live edited textarea content!)
+    function getEditedAgreementText() {
+      const ed = document.getElementById('agreementEditor');
+      return (ed && ed.value.trim()) ? ed.value : buildAgreementBody();
+    }
     function copyAgreement() {
-      navigator.clipboard.writeText(PANEL_AGREEMENT_TEXT).then(() => showToast('📋 ஒப்பந்தம் நகலெடுக்கப்பட்டது — WhatsApp-இல் ஒட்டி அனுப்பலாம்!'));
+      navigator.clipboard.writeText(getEditedAgreementText()).then(() => showToast('📋 திருத்திய ஒப்பந்தம் நகலெடுக்கப்பட்டது!'));
+    }
+    function shareAgreementWhatsApp() {
+      window.open('https://wa.me/?text=' + encodeURIComponent(getEditedAgreementText()), '_blank');
     }
     function printAgreement() {
+      const txt = getEditedAgreementText();
       const w = window.open('', '_blank');
       w.document.write(`<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"><title>ஜோதிடர் குழு ஒப்பந்தம்</title>
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
         <style>body{font-family:'Noto Sans Tamil',sans-serif;padding:28px;line-height:1.8;white-space:pre-wrap;font-size:13.5px;}</style></head>
-        <body>${esc(PANEL_AGREEMENT_TEXT)}<script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+        <body>${esc(txt)}<script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
       w.document.close();
     }
 
