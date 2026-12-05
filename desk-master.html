@@ -579,7 +579,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.31</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.33</span>
         </div>
       </div>
     </header>
@@ -1278,8 +1278,8 @@
             state.currentManagerName = md.name || 'மேலாளர்';
             document.getElementById('roleSubtitle').textContent = '👔 மேலாளர்: ' + state.currentManagerName + ' • Desk Access';
             document.getElementById('btnOpenManagers').style.display = 'none';
-            // Hide payout settlement tab for staff (Owner-only financial settlement!)
-            document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = 'none');
+            // Full Partner Access: show Payouts tab too
+            document.querySelectorAll('[data-tab="payouts"]').forEach(el => el.style.display = '');
           } catch (e) {
             errEl.textContent = 'அனுமதி சரிபார்ப்பு தோல்வி: ' + (e.message || e.code);
             errEl.style.display = 'block';
@@ -1337,7 +1337,7 @@
             });
           }
           // Auto-delete orders that Astrologer has confirmed (OK) for removal (keep private archive for Master Date/Phone search!)
-          if (state.currentRole === 'owner') {
+          if (state.currentRole === 'owner' || state.currentRole === 'manager') {
             nextOrders.filter(o => o.deleteRequestStatus === 'approved').forEach(o => {
               const b = db.batch();
               b.delete(db.collection('desk_orders_public').doc(o.id));
@@ -1737,14 +1737,14 @@
             </div>
           </div>
           <div class="order-actions">
-            ${o._isDeletedArchive ? `<span style="font-size:11.5px;color:var(--muted);">நீக்கிய நேரம்: ${fmtDate(priv.deletedAt)}</span>${state.currentRole === 'owner' ? `<button class="btn-sm btn-danger" onclick="purgeDeletedArchive('${esc(o.id)}')">🗑️ பதிவை முழுக்க அழி</button>` : ''}` : `
+            ${o._isDeletedArchive ? `<span style="font-size:11.5px;color:var(--muted);">நீக்கிய நேரம்: ${fmtDate(priv.deletedAt)}</span>${(state.currentRole === 'owner' || state.currentRole === 'manager') ? `<button class="btn-sm btn-danger" onclick="purgeDeletedArchive('${esc(o.id)}')">🗑️ பதிவை முழுக்க அழி</button>` : ''}` : `
             <button class="btn-sm btn-primary" onclick="openOrderDetail('${esc(o.id)}')">
               ${o.status === 'review' ? '🔍 சரிபார்த்து அனுப்பு' : '👁️ விவரம் &amp; நடவடிக்கை'}
             </button>
             <button class="btn-sm btn-outline" onclick="alertAstrologerWhatsApp('${esc(o.id)}')">📲 ஜோதிடருக்கு Alert</button>
             ${o.paymentStatus === 'pending' && o.status !== 'cancelled' ? `<button class="btn-sm btn-gold" onclick="markOrderPaid('${esc(o.id)}')">💰 Paid குறி</button>` : ''}
             ${o.status === 'delivered' ? `<button class="btn-sm btn-emerald" onclick="printBrandedReport('${esc(o.id)}')">📄 PDF அறிக்கை</button>` : ''}
-            ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நீக்கு</button>` : ''}`}
+            ${(state.currentRole === 'owner' || state.currentRole === 'manager') ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நீக்கு</button>` : ''}`}
           </div>
         </div>`;
       }).join('');
@@ -1829,7 +1829,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.31)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.33)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -2239,7 +2239,7 @@
 
       const foot = document.getElementById('detFoot');
       foot.innerHTML = `
-        ${state.currentRole === 'owner' ? `<button class="btn-sm btn-danger" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நிரந்தரமாக நீக்கு</button>` : ''}
+        ${(state.currentRole === 'owner' || state.currentRole === 'manager') ? `<button class="btn-sm btn-danger" onclick="deleteOrderPermanently('${esc(o.id)}')">🗑️ நிரந்தரமாக நீக்கு</button>` : ''}
         ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="btn-sm btn-danger" onclick="cancelOrder('${esc(o.id)}')">❌ ரத்து</button><button class="btn-sm btn-outline" onclick="sendBackToAstrologer('${esc(o.id)}')">↩️ திருத்த அனுப்பு</button>` : ''}
         <button class="btn-sm btn-outline" onclick="saveEditedPrediction('${esc(o.id)}')">💾 பலனைச் சேமி</button>
         <button class="btn-sm btn-primary" onclick="printBrandedReport('${esc(o.id)}')">📄 Branded PDF</button>
@@ -2398,10 +2398,6 @@
     }
 
     async function deleteOrderPermanently(orderId) {
-      if (state.currentRole !== 'owner') {
-        showToast('ஆர்டரை நீக்கும் உரிமை உரிமையாளருக்கு மட்டுமே உள்ளது.');
-        return;
-      }
       const o = state.publicOrders.find(x => x.id === orderId);
       if (!o) return;
       const needsAstroOk = ['accepted', 'in_progress', 'review', 'delivered'].includes(o.status);
@@ -2629,7 +2625,7 @@
           <div class="order-actions">
             <button class="btn-sm btn-emerald" onclick="shareAstroCredentials('${esc(a.id)}')">📲 Portal Link &amp; PIN அனுப்பு</button>
             <button class="btn-sm btn-outline" onclick="openAstroModal('${esc(a.id)}')">✏️ திருத்து</button>
-            ${state.currentRole === 'owner' ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteAstrologer('${esc(a.id)}')">🗑️ ஜோதிடரை நீக்கு</button>` : ''}
+            ${(state.currentRole === 'owner' || state.currentRole === 'manager') ? `<button class="btn-sm btn-outline" style="color:#DC2626;border-color:#FCA5A5;" onclick="deleteAstrologer('${esc(a.id)}')">🗑️ ஜோதிடரை நீக்கு</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -2674,9 +2670,14 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       if (!editId) payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection('desk_astrologers').doc(docId).set(payload, { merge: true });
-      closeModal('modalAstro');
-      showToast('✅ ஜோதிடர் விவரம் சேமிக்கப்பட்டது!');
+      try {
+        await db.collection('desk_astrologers').doc(docId).set(payload, { merge: true });
+        closeModal('modalAstro');
+        showToast('✅ ஜோதிடர் விவரம் சேமிக்கப்பட்டது!');
+      } catch (e) {
+        console.error('saveAstrologer failed:', e);
+        showToast('❌ சேமிக்க முடியவில்லை: ' + (e.code === 'permission-denied' ? 'Firestore Rules அனுமதி இல்லை — isDeskAdmin சரிபார்க்கவும்' : (e.message || e.code)));
+      }
     }
 
     function shareAstroCredentials(astroId) {
@@ -2687,10 +2688,6 @@
     }
 
     async function deleteAstrologer(astroId) {
-      if (state.currentRole !== 'owner') {
-        showToast('ஜோதிடரை நீக்கும் உரிமை உரிமையாளருக்கு மட்டுமே உள்ளது.');
-        return;
-      }
       const a = state.astrologers.find(x => x.id === astroId);
       if (!a) return;
       const pendingAmt = state.publicOrders
@@ -2899,10 +2896,10 @@
       // handled cleanly by desk-updater.js
     }
   </script>
-  <script src="./tanglish-engine.js?v=1.31"></script>
-  <script src="./voice-tools.js?v=1.31"></script>
-  <script src="./master-lock.js?v=1.31"></script>
-  <script src="./notify-engine.js?v=1.31"></script>
-  <script src="./desk-playbook.js?v=1.31"></script>
+  <script src="./tanglish-engine.js?v=1.33"></script>
+  <script src="./voice-tools.js?v=1.33"></script>
+  <script src="./master-lock.js?v=1.33"></script>
+  <script src="./notify-engine.js?v=1.33"></script>
+  <script src="./desk-playbook.js?v=1.33"></script>
 </body>
 </html>
