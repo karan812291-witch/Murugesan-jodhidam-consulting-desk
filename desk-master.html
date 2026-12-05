@@ -579,7 +579,7 @@
         <div class="top-actions" style="flex-shrink:0;gap:6px;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
           <button class="btn-sm btn-ghost" onclick="openModal('modalQuickMenu')" style="padding:7px 10px;">☰ மெனு</button>
-          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.29</span>
+          <span id="mjDeskVerTag" style="padding:4px 7px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:10px;font-weight:800;white-space:nowrap;">v1.31</span>
         </div>
       </div>
     </header>
@@ -1829,7 +1829,7 @@
     }
 
 
-    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.29)
+    // SMART PRIORITY & TIMING AUTO-REMINDER ENGINE (v1.31)
     function _getDeadlineHours(dlStr) {
       const s = String(dlStr || '');
       if (s.includes('4 மணி')) return 4;
@@ -2134,8 +2134,7 @@
       if (!o) return;
       const astro = state.astrologers.find(a => a.id === o.astrologerId);
       if (!astro || !astro.phone) { showToast('ஜோதிடர் தொலைபேசி எண் இல்லை'); return; }
-      const portalUrl = location.href.replace(/[^/]*$/, 'astrologer.html');
-      const msg = `🙏 வணக்கம் ${astro.name},\n\nமுருகேசன் ஜோதிடம் சார்பாக உங்களுக்கு புதிய ஆலோசனை ஆர்டர் ஒதுக்கப்பட்டுள்ளது:\n\n🆔 ஆர்டர் எண்: ${o.id}\n🔮 சேவை: ${o.service}\n⏱️ காலக்கெடு: ${o.deadline}\n💰 உங்கள் பங்கு: ₹${o.astrologerAmount}\n\n👇 கீழே உள்ள ஜோதிடர் பணித்தளத்தில் உள்நுழைந்து பிறந்த விவரங்களைப் பார்த்து பலன் சமர்ப்பிக்கவும்:\n${portalUrl}\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
+      const msg = `🙏 வணக்கம் ${astro.name},\n\nமுருகேசன் ஜோதிடம் சார்பாக உங்களுக்கு புதிய ஆலோசனை ஆர்டர் ஒதுக்கப்பட்டுள்ளது:\n\n🆔 ஆர்டர் எண்: ${o.id}\n🔮 சேவை: ${o.service}\n⏱️ காலக்கெடு: ${o.deadline}\n💰 உங்கள் பங்கு: ₹${o.astrologerAmount}\n\n📲 "MJ ஜோதிடர்" ஆப்-ஐத் திறந்து பிறந்த விவரங்களைப் பார்த்துப் பலன் சமர்ப்பிக்கவும்.\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
       window.open('https://wa.me/91' + astro.phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
@@ -2683,8 +2682,7 @@
     function shareAstroCredentials(astroId) {
       const a = state.astrologers.find(x => x.id === astroId);
       if (!a) return;
-      const portalUrl = location.href.replace(/[^/]*$/, 'astrologer.html');
-      const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n🔗 உங்கள் பணித்தள இணைப்பு:\n${portalUrl}\n\n📱 உள்நுழைவு எண்: ${a.phone}\n🔑 ரகசிய PIN: ${a.pin}\n💰 உங்கள் பங்கு: ${a.sharePct || 60}% (ஞாயிறு தோறும் UPI பட்டுவாடா)\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
+      const msg = `🙏 வணக்கம் ${a.name},\n\nமுருகேசன் ஜோதிடம் ஜோதிடர் குழுவில் இணைந்தமைக்கு நன்றி!\n\n📲 ஆப் பெயர்: MJ ஜோதிடர்\n📱 உள்நுழைவு எண் (ID): ${a.phone}\n🔑 ரகசிய PIN (Password): ${a.pin}\n💰 உங்கள் பங்கு: ${a.sharePct || 60}% (ஞாயிறு தோறும் UPI பட்டுவாடா)\n\n— முருகேசன் ஜோதிடம் (ஜெ. கரண் BE, DA.)`;
       window.open('https://wa.me/91' + a.phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
@@ -2901,10 +2899,10 @@
       // handled cleanly by desk-updater.js
     }
   </script>
-  <script src="./tanglish-engine.js"></script>
-  <script src="./voice-tools.js"></script>
-  <script src="./master-lock.js"></script>
-  <script src="./notify-engine.js"></script>
-  <script src="./desk-playbook.js"></script>
+  <script src="./tanglish-engine.js?v=1.31"></script>
+  <script src="./voice-tools.js?v=1.31"></script>
+  <script src="./master-lock.js?v=1.31"></script>
+  <script src="./notify-engine.js?v=1.31"></script>
+  <script src="./desk-playbook.js?v=1.31"></script>
 </body>
 </html>

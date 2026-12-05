@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.29)
+   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.31)
    1-Tap Copy & WhatsApp Scripts for Owner & Managers
    ============================================================================ */
 (function () {
@@ -166,13 +166,8 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
   }
 
   function openBrandedPlaybookPdf(docTitle, sections) {
-    const win = window.open('', '_blank');
-    if (!win) {
-      if (typeof showToast === 'function') showToast('Pop-up அனுமதியை (Allow Pop-ups) இயக்கவும்!');
-      return;
-    }
     const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-    const bodyHtml = sections.map((sec, i) => `
+    const bodyHtml = sections.map((sec) => `
       <div class="sec">
         <div class="sec-title">${esc(sec.title)}</div>
         <div class="sec-body">${esc(sec.text).replace(/\n/g, '<br>')}</div>
@@ -195,16 +190,9 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
   .sec-title { font-size: 13.5px; font-weight: 800; color: #7A1026; margin-bottom: 6px; }
   .sec-body { font-size: 12px; line-height: 1.7; color: #1E293B; white-space: normal; }
   .ftr { margin-top: 16px; padding-top: 8px; border-top: 1px dashed #CBD5E1; font-size: 10.5px; color: #64748B; display: flex; justify-content: space-between; }
-  .print-bar { position: sticky; top: 0; background: #7A1026; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-radius: 8px; }
-  .print-btn { background: #F59E0B; color: #1E293B; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; }
-  @media print { .print-bar { display: none !important; } }
 </style>
 </head>
 <body>
-  <div class="print-bar">
-    <span>📄 ${esc(docTitle)}</span>
-    <button class="print-btn" onclick="window.print()">🖨️ PDF சேமி / Print</button>
-  </div>
   <div class="hdr">
     <div>
       <div class="brand-title">முருகேசன் ஜோதிடம்</div>
@@ -217,12 +205,30 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
     <span>📞 அதிகாரப்பூர்வ ஆலோசனை மையம்: 9789637343 (காலை 9:00 – இரவு 8:00)</span>
     <span>முருகேசன் ஜோதிடம் — வழிகாட்டி</span>
   </div>
-  <script>setTimeout(() => { try { window.print(); } catch(e){} }, 550);<\/script>
 </body>
 </html>`;
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
+
+    // Zero-popup hidden iframe print (works seamlessly in Android TWA / Chrome Mobile)
+    let frame = document.getElementById('mjPlaybookPrintFrame');
+    if (frame) frame.remove();
+    frame = document.createElement('iframe');
+    frame.id = 'mjPlaybookPrintFrame';
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    document.body.appendChild(frame);
+    const fdoc = frame.contentDocument || frame.contentWindow.document;
+    fdoc.open();
+    fdoc.write(html);
+    fdoc.close();
+    if (typeof showToast === 'function') showToast('🖨️ PDF / Print திரை திறக்கிறது...');
+    setTimeout(() => {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (e) {
+        const win = window.open('', '_blank');
+        if (win) { win.document.open(); win.document.write(html); win.document.close(); setTimeout(() => win.print(), 400); }
+      }
+    }, 450);
   }
 
   function exportCardPdf(id, title) {
@@ -264,7 +270,7 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
         <div class="pb-actions" style="grid-template-columns:1.25fr 0.9fr 0.85fr;">
           <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('${id}')">📲 WhatsApp</button>
           <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('${id}')">📋 நகலெடு</button>
-          <button type="button" class="btn-sm" style="background:#7A1026;color:#FDE68A;border:none;" onclick="mjPlaybook.exportCardPdf('${id}', '${esc(title).replace(/'/g, "\'")}')">📄 PDF</button>
+          <button type="button" class="btn-sm" style="background:#7A1026;color:#FDE68A;border:none;" onclick="mjPlaybook.exportCardPdf('${id}', '${esc(title).replace(/'/g, "\'")}')">🖨️ PDF / Print</button>
         </div>
       </div>`;
   }
@@ -279,7 +285,7 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:13px;padding:10px 12px;margin-bottom:14px;">
         <div style="font-size:12px;font-weight:700;color:#92400E;line-height:1.35;">📄 ${activeSubTab === 'customer' ? 'வாடிக்கையாளர் முழு வழிகாட்டி' : 'ஜோதிடர் குழு முழு வழிகாட்டி'} (Branded A4 PDF)</div>
-        <button type="button" onclick="mjPlaybook.exportFullPdf()" style="flex-shrink:0;padding:8px 12px;border-radius:10px;border:none;background:#7A1026;color:#FDE68A;font-size:12px;font-weight:800;cursor:pointer;">📄 முழு PDF எடு</button>
+        <button type="button" onclick="mjPlaybook.exportFullPdf()" style="flex-shrink:0;padding:8px 12px;border-radius:10px;border:none;background:#7A1026;color:#FDE68A;font-size:12px;font-weight:800;cursor:pointer;">🖨️ முழு PDF / Print</button>
       </div>`;
 
     if (activeSubTab === 'customer') {
@@ -297,7 +303,7 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
              <div class="pb-actions" style="grid-template-columns:1.25fr 0.9fr 0.85fr;">
                <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('pb_cust_catq')">📲 WhatsApp</button>
                <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('pb_cust_catq')">📋 நகலெடு</button>
-               <button type="button" class="btn-sm" style="background:#7A1026;color:#FDE68A;border:none;" onclick="mjPlaybook.exportCardPdf('pb_cust_catq', 'தொடர்புடைய கேள்விகள்')">📄 PDF</button>
+               <button type="button" class="btn-sm" style="background:#7A1026;color:#FDE68A;border:none;" onclick="mjPlaybook.exportCardPdf('pb_cust_catq', 'தொடர்புடைய கேள்விகள்')">🖨️ PDF / Print</button>
              </div>
            </div>`
         + renderScriptCard('pb_cust_pay', CUSTOMER_SCRIPTS.payment.title, CUSTOMER_SCRIPTS.payment.text, 'cust');
