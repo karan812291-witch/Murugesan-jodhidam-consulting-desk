@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.24)
+   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.26)
    1-Tap Copy & WhatsApp Scripts for Owner & Managers
    ============================================================================ */
 (function () {
@@ -165,12 +165,14 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
     window.open('https://wa.me/?text=' + encodeURIComponent(el.value), '_blank');
   }
 
-  function renderScriptCard(id, title, text) {
+  function renderScriptCard(id, title, text, theme) {
+    const cls = theme === 'ast' ? 'pb-card pb-card-ast' : 'pb-card pb-card-cust';
+    const lines = Math.min(13, Math.max(6, String(text || '').split('\n').length + 1));
     return `
-      <div class="order-card" style="padding:14px;">
-        <div style="font-size:14px;font-weight:800;color:var(--maroon);margin-bottom:8px;">${esc(title)}</div>
-        <textarea id="${id}" rows="8" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #CBD5E1;font-size:12.5px;line-height:1.65;background:#FBF8F4;font-family:inherit;resize:vertical;">${esc(text)}</textarea>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <div class="${cls}">
+        <div class="pb-title">${esc(title)}</div>
+        <textarea id="${id}" rows="${lines}" class="pb-textarea">${esc(text)}</textarea>
+        <div class="pb-actions">
           <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('${id}')">📲 WhatsApp அனுப்பு</button>
           <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('${id}')">📋 நகலெடு</button>
         </div>
@@ -181,36 +183,36 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
     const host = document.getElementById('playbookContainer');
     if (!host) return;
     const subNav = `
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;background:#fff;padding:6px;border-radius:14px;border:1.5px solid var(--border);">
-        <button type="button" onclick="mjPlaybook.setSub('customer')" style="padding:10px;border-radius:10px;border:none;font-size:13px;font-weight:800;cursor:pointer;background:${activeSubTab === 'customer' ? 'var(--maroon)' : 'transparent'};color:${activeSubTab === 'customer' ? '#FDE68A' : 'var(--muted)'};">👥 வாடிக்கையாளருக்குச் சொல்ல</button>
-        <button type="button" onclick="mjPlaybook.setSub('astrologer')" style="padding:10px;border-radius:10px;border:none;font-size:13px;font-weight:800;cursor:pointer;background:${activeSubTab === 'astrologer' ? '#047857' : 'transparent'};color:${activeSubTab === 'astrologer' ? '#FFFFFF' : 'var(--muted)'};">👳 ஜோதிடருக்குச் சொல்ல</button>
+      <div class="pb-subnav">
+        <button type="button" class="pb-subbtn" onclick="mjPlaybook.setSub('customer')" style="background:${activeSubTab === 'customer' ? 'var(--maroon)' : 'transparent'};color:${activeSubTab === 'customer' ? '#FDE68A' : 'var(--muted)'};">👥 வாடிக்கையாளருக்கு</button>
+        <button type="button" class="pb-subbtn" onclick="mjPlaybook.setSub('astrologer')" style="background:${activeSubTab === 'astrologer' ? '#047857' : 'transparent'};color:${activeSubTab === 'astrologer' ? '#FFFFFF' : 'var(--muted)'};">👳 ஜோதிடருக்கு</button>
       </div>`;
 
     if (activeSubTab === 'customer') {
       const catChips = Object.keys(CATEGORY_QUESTIONS).map(k => `
-        <button type="button" class="chip ${activeCat === k ? 'active' : ''}" onclick="mjPlaybook.setCat('${k}')">${CATEGORY_QUESTIONS[k].label}</button>
+        <button type="button" class="pb-cat-btn ${activeCat === k ? 'active' : ''}" onclick="mjPlaybook.setCat('${k}')">${CATEGORY_QUESTIONS[k].label}</button>
       `).join('');
       const curCat = CATEGORY_QUESTIONS[activeCat];
       host.innerHTML = subNav
-        + renderScriptCard('pb_cust_trust', CUSTOMER_SCRIPTS.trust.title, CUSTOMER_SCRIPTS.trust.text)
-        + renderScriptCard('pb_cust_intake', CUSTOMER_SCRIPTS.intake.title, CUSTOMER_SCRIPTS.intake.text)
-        + `<div class="order-card" style="padding:14px;">
-             <div style="font-size:14px;font-weight:800;color:var(--maroon);margin-bottom:8px;">❓ சேவை வாரியாகக் கேட்க வேண்டிய தொடர்புடைய கேள்விகள்</div>
-             <div class="filter-row" style="margin-bottom:8px;">${catChips}</div>
-             <textarea id="pb_cust_catq" rows="6" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #CBD5E1;font-size:12.5px;line-height:1.65;background:#FBF8F4;font-family:inherit;resize:vertical;">${esc(curCat.text)}</textarea>
-             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+        + renderScriptCard('pb_cust_trust', CUSTOMER_SCRIPTS.trust.title, CUSTOMER_SCRIPTS.trust.text, 'cust')
+        + renderScriptCard('pb_cust_intake', CUSTOMER_SCRIPTS.intake.title, CUSTOMER_SCRIPTS.intake.text, 'cust')
+        + `<div class="pb-card pb-card-cust">
+             <div class="pb-title">❓ சேவை வாரியாகக் கேட்க வேண்டிய தொடர்புடைய கேள்விகள்</div>
+             <div class="pb-cat-grid">${catChips}</div>
+             <textarea id="pb_cust_catq" rows="6" class="pb-textarea">${esc(curCat.text)}</textarea>
+             <div class="pb-actions">
                <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('pb_cust_catq')">📲 WhatsApp அனுப்பு</button>
                <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('pb_cust_catq')">📋 நகலெடு</button>
              </div>
            </div>`
-        + renderScriptCard('pb_cust_pay', CUSTOMER_SCRIPTS.payment.title, CUSTOMER_SCRIPTS.payment.text);
+        + renderScriptCard('pb_cust_pay', CUSTOMER_SCRIPTS.payment.title, CUSTOMER_SCRIPTS.payment.text, 'cust');
     } else {
       host.innerHTML = subNav
-        + renderScriptCard('pb_ast_pitch', ASTROLOGER_SCRIPTS.pitch.title, ASTROLOGER_SCRIPTS.pitch.text)
-        + renderScriptCard('pb_ast_why', ASTROLOGER_SCRIPTS.whyCommission.title, ASTROLOGER_SCRIPTS.whyCommission.text)
-        + renderScriptCard('pb_ast_feat', ASTROLOGER_SCRIPTS.appFeatures.title, ASTROLOGER_SCRIPTS.appFeatures.text)
-        + renderScriptCard('pb_ast_rules', ASTROLOGER_SCRIPTS.rules.title, ASTROLOGER_SCRIPTS.rules.text)
-        + renderScriptCard('pb_ast_howto', ASTROLOGER_SCRIPTS.howto.title, ASTROLOGER_SCRIPTS.howto.text);
+        + renderScriptCard('pb_ast_pitch', ASTROLOGER_SCRIPTS.pitch.title, ASTROLOGER_SCRIPTS.pitch.text, 'ast')
+        + renderScriptCard('pb_ast_why', ASTROLOGER_SCRIPTS.whyCommission.title, ASTROLOGER_SCRIPTS.whyCommission.text, 'ast')
+        + renderScriptCard('pb_ast_feat', ASTROLOGER_SCRIPTS.appFeatures.title, ASTROLOGER_SCRIPTS.appFeatures.text, 'ast')
+        + renderScriptCard('pb_ast_rules', ASTROLOGER_SCRIPTS.rules.title, ASTROLOGER_SCRIPTS.rules.text, 'ast')
+        + renderScriptCard('pb_ast_howto', ASTROLOGER_SCRIPTS.howto.title, ASTROLOGER_SCRIPTS.howto.text, 'ast');
     }
   }
 

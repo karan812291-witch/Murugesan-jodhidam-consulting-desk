@@ -109,12 +109,12 @@
 
     /* TABS */
     .seg-tabs {
-      display: flex; gap: 8px; margin-bottom: 14px; background: #FFFFFF;
-      padding: 6px; border-radius: 14px; border: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 14px; background: #FFFFFF;
+      padding: 5px; border-radius: 14px; border: 1px solid var(--border);
     }
     .seg-btn {
-      flex: 1; padding: 9px 10px; border-radius: 10px; border: none; background: transparent;
-      font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+      min-width: 0; padding: 8px 4px; border-radius: 10px; border: none; background: transparent;
+      font-size: 11.5px; font-weight: 700; color: var(--muted); cursor: pointer; line-height: 1.25;
     }
     .seg-btn.active { background: var(--emerald); color: #FFFFFF; }
 
@@ -171,6 +171,15 @@
       background: #1E293B; color: #FFFFFF; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 600; z-index: 200; display: none; max-width: 92vw; text-align: center;
     }
+  
+    @media screen {
+      body { padding-bottom: calc(36px + env(safe-area-inset-bottom, 16px)); }
+      .card, .order-card, .stat-card {
+        border-radius: 16px !important;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05) !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -218,7 +227,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
           <button id="mjTanglishToggleBtn" type="button">அ தமிழ்: ON</button>
-          <span id="mjDeskVerTag" style="padding:3px 6px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:9.5px;font-weight:800;white-space:nowrap;">v1.24</span>
+          <span id="mjDeskVerTag" style="padding:3px 6px;border-radius:999px;background:rgba(245,158,11,0.22);border:1px solid rgba(253,230,138,0.55);color:#FDE68A;font-size:9.5px;font-weight:800;white-space:nowrap;">v1.26</span>
         </div>
       </div>
     </header>
@@ -251,6 +260,7 @@
         <button class="seg-btn active" id="segActive" onclick="setView('active')">📋 எனது ஆர்டர்கள் (<span id="acActive">0</span>)</button>
         <button class="seg-btn" id="segDone" onclick="setView('done')">✅ முடித்தவை (<span id="acDone">0</span>)</button>
         <button class="seg-btn" id="segPayout" onclick="setView('payout')">💰 பட்டுவாடா (<span id="acPayout">0</span>)</button>
+        <button class="seg-btn" id="segProfile" onclick="setView('profile')">👤 சுயவிவரம்</button>
       </div>
 
       <div id="contentArea"></div>
@@ -486,6 +496,7 @@
       document.getElementById('segActive').classList.toggle('active', v === 'active');
       document.getElementById('segDone').classList.toggle('active', v === 'done');
       document.getElementById('segPayout').classList.toggle('active', v === 'payout');
+      const sp = document.getElementById('segProfile'); if (sp) sp.classList.toggle('active', v === 'profile');
       renderWorkspace();
     }
 
@@ -506,6 +517,12 @@
       const elAcP = document.getElementById('acPayout'); if (elAcP) elAcP.textContent = myPayouts.length;
 
       const area = document.getElementById('contentArea');
+      if (window.mjAstroProfile && currentAstro) window.mjAstroProfile.syncHeaderAvatar(currentAstro);
+
+      if (currentView === 'profile') {
+        if (window.mjAstroProfile) window.mjAstroProfile.render(area, currentAstro, myOrders, myPayouts);
+        return;
+      }
 
       if (currentView === 'payout') {
         if (!myPayouts.length) {
@@ -861,5 +878,6 @@
   <script src="./tanglish-engine.js"></script>
   <script src="./voice-tools.js"></script>
   <script src="./notify-engine.js"></script>
+  <script src="./astro-profile.js"></script>
 </body>
 </html>
