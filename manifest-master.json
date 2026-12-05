@@ -1,7 +1,7 @@
 {
-  "id": "/Murugesan-jodhidam-/master.html",
-  "name": "முருகேசன் ஜோதிடம் — முதன்மை ஆப்",
-  "short_name": "முருகேசன் Master",
+  "id": "/Murugesan-jodhidam-manual-calculation-/master.html",
+  "name": "முருகேசன் ஜோதிடம் — கைக்கணக்கு Master",
+  "short_name": "கைக்கணக்கு Master",
   "description": "முருகேசன் ஜோதிடம் முதன்மை ஆப்",
   "lang": "ta",
   "dir": "ltr",
@@ -23,8 +23,8 @@
     }
   },
   "orientation": "portrait",
-  "background_color": "#2a040b",
-  "theme_color": "#3b0711",
+  "background_color": "#091224",
+  "theme_color": "#091224",
   "categories": [
     "lifestyle",
     "utilities"
@@ -149,8 +149,8 @@
   },
   "widgets": [
     {
-      "name": "முருகேசன் Master",
-      "short_name": "முருகேசன் Master",
+      "name": "கைக்கணக்கு Master",
+      "short_name": "கைக்கணக்கு Master",
       "description": "முருகேசன் ஜோதிடம் முதன்மை ஆப்",
       "tag": "mj-widget",
       "ms_ac_template": "./master.html",
