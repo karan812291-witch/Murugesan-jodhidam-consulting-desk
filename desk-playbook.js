@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.28)
+   Murugesan Consulting Desk — Customer & Astrologer Playbook (v1.29)
    1-Tap Copy & WhatsApp Scripts for Owner & Managers
    ============================================================================ */
 (function () {
@@ -165,6 +165,95 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
     window.open('https://wa.me/?text=' + encodeURIComponent(el.value), '_blank');
   }
 
+  function openBrandedPlaybookPdf(docTitle, sections) {
+    const win = window.open('', '_blank');
+    if (!win) {
+      if (typeof showToast === 'function') showToast('Pop-up அனுமதியை (Allow Pop-ups) இயக்கவும்!');
+      return;
+    }
+    const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const bodyHtml = sections.map((sec, i) => `
+      <div class="sec">
+        <div class="sec-title">${esc(sec.title)}</div>
+        <div class="sec-body">${esc(sec.text).replace(/\n/g, '<br>')}</div>
+      </div>`).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<title>${esc(docTitle)} — முருகேசன் ஜோதிடம்</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: 'Noto Sans Tamil', sans-serif; color: #1E293B; margin: 0; padding: 0; background: #FFF; }
+  .hdr { border-bottom: 3px solid #7A1026; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .brand-title { font-size: 20px; font-weight: 800; color: #7A1026; }
+  .brand-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; }
+  .doc-badge { background: #FFFBEB; border: 1.5px solid #F59E0B; color: #92400E; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: right; }
+  .sec { border: 1px solid #E2E8F0; border-left: 4px solid #7A1026; border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; page-break-inside: avoid; background: #FCFBF8; }
+  .sec-title { font-size: 13.5px; font-weight: 800; color: #7A1026; margin-bottom: 6px; }
+  .sec-body { font-size: 12px; line-height: 1.7; color: #1E293B; white-space: normal; }
+  .ftr { margin-top: 16px; padding-top: 8px; border-top: 1px dashed #CBD5E1; font-size: 10.5px; color: #64748B; display: flex; justify-content: space-between; }
+  .print-bar { position: sticky; top: 0; background: #7A1026; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-radius: 8px; }
+  .print-btn { background: #F59E0B; color: #1E293B; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  @media print { .print-bar { display: none !important; } }
+</style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>📄 ${esc(docTitle)}</span>
+    <button class="print-btn" onclick="window.print()">🖨️ PDF சேமி / Print</button>
+  </div>
+  <div class="hdr">
+    <div>
+      <div class="brand-title">முருகேசன் ஜோதிடம்</div>
+      <div class="brand-sub">பாரம்பரிய வள்ளுவர் குல ஜோதிடர்கள் • சங்கராபுரம், கள்ளக்குறிச்சி</div>
+    </div>
+    <div class="doc-badge">${esc(docTitle)}<br><span style="font-size:10px;font-weight:600;">தேதி: ${esc(today)}</span></div>
+  </div>
+  ${bodyHtml}
+  <div class="ftr">
+    <span>📞 அதிகாரப்பூர்வ ஆலோசனை மையம்: 9789637343 (காலை 9:00 – இரவு 8:00)</span>
+    <span>முருகேசன் ஜோதிடம் — வழிகாட்டி</span>
+  </div>
+  <script>setTimeout(() => { try { window.print(); } catch(e){} }, 550);<\/script>
+</body>
+</html>`;
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+
+  function exportCardPdf(id, title) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    openBrandedPlaybookPdf(title, [{ title, text: el.value }]);
+  }
+
+  function exportFullPdf() {
+    if (activeSubTab === 'customer') {
+      const getVal = (id, fallback) => { const el = document.getElementById(id); return el ? el.value : fallback; };
+      const allCatsText = Object.keys(CATEGORY_QUESTIONS).map(k => CATEGORY_QUESTIONS[k].text).join('\n\n');
+      openBrandedPlaybookPdf('வாடிக்கையாளர் வழிகாட்டி', [
+        { title: CUSTOMER_SCRIPTS.trust.title, text: getVal('pb_cust_trust', CUSTOMER_SCRIPTS.trust.text) },
+        { title: CUSTOMER_SCRIPTS.intake.title, text: getVal('pb_cust_intake', CUSTOMER_SCRIPTS.intake.text) },
+        { title: '❓ சேவை வாரியாகக் கேட்க வேண்டிய தொடர்புடைய கேள்விகள்', text: allCatsText },
+        { title: CUSTOMER_SCRIPTS.payment.title, text: getVal('pb_cust_pay', CUSTOMER_SCRIPTS.payment.text) }
+      ]);
+    } else {
+      const getVal = (id, fallback) => { const el = document.getElementById(id); return el ? el.value : fallback; };
+      openBrandedPlaybookPdf('ஜோதிடர் குழு வழிகாட்டி', [
+        { title: ASTROLOGER_SCRIPTS.pitch.title, text: getVal('pb_ast_pitch', ASTROLOGER_SCRIPTS.pitch.text) },
+        { title: ASTROLOGER_SCRIPTS.whyCommission.title, text: getVal('pb_ast_why', ASTROLOGER_SCRIPTS.whyCommission.text) },
+        { title: ASTROLOGER_SCRIPTS.appFeatures.title, text: getVal('pb_ast_feat', ASTROLOGER_SCRIPTS.appFeatures.text) },
+        { title: ASTROLOGER_SCRIPTS.rules.title, text: getVal('pb_ast_rules', ASTROLOGER_SCRIPTS.rules.text) },
+        { title: ASTROLOGER_SCRIPTS.howto.title, text: getVal('pb_ast_howto', ASTROLOGER_SCRIPTS.howto.text) }
+      ]);
+    }
+  }
+
+
   function renderScriptCard(id, title, text, theme) {
     const cls = theme === 'ast' ? 'pb-card pb-card-ast' : 'pb-card pb-card-cust';
     const lines = Math.min(13, Math.max(6, String(text || '').split('\n').length + 1));
@@ -172,9 +261,10 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
       <div class="${cls}">
         <div class="pb-title">${esc(title)}</div>
         <textarea id="${id}" rows="${lines}" class="pb-textarea">${esc(text)}</textarea>
-        <div class="pb-actions">
-          <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('${id}')">📲 WhatsApp அனுப்பு</button>
+        <div class="pb-actions" style="grid-template-columns:1.25fr 0.9fr 0.85fr;">
+          <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('${id}')">📲 WhatsApp</button>
           <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('${id}')">📋 நகலெடு</button>
+          <button type="button" class="btn-sm" style="background:#7A1026;color:#FDE68A;border:none;" onclick="mjPlaybook.exportCardPdf('${id}', '${esc(title).replace(/'/g, "\'")}')">📄 PDF</button>
         </div>
       </div>`;
   }
@@ -186,6 +276,10 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
       <div class="pb-subnav">
         <button type="button" class="pb-subbtn" onclick="mjPlaybook.setSub('customer')" style="background:${activeSubTab === 'customer' ? 'var(--maroon)' : 'transparent'};color:${activeSubTab === 'customer' ? '#FDE68A' : 'var(--muted)'};">👥 வாடிக்கையாளருக்கு</button>
         <button type="button" class="pb-subbtn" onclick="mjPlaybook.setSub('astrologer')" style="background:${activeSubTab === 'astrologer' ? '#047857' : 'transparent'};color:${activeSubTab === 'astrologer' ? '#FFFFFF' : 'var(--muted)'};">👳 ஜோதிடருக்கு</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:13px;padding:10px 12px;margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:700;color:#92400E;line-height:1.35;">📄 ${activeSubTab === 'customer' ? 'வாடிக்கையாளர் முழு வழிகாட்டி' : 'ஜோதிடர் குழு முழு வழிகாட்டி'} (Branded A4 PDF)</div>
+        <button type="button" onclick="mjPlaybook.exportFullPdf()" style="flex-shrink:0;padding:8px 12px;border-radius:10px;border:none;background:#7A1026;color:#FDE68A;font-size:12px;font-weight:800;cursor:pointer;">📄 முழு PDF எடு</button>
       </div>`;
 
     if (activeSubTab === 'customer') {
@@ -200,9 +294,10 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
              <div class="pb-title">❓ சேவை வாரியாகக் கேட்க வேண்டிய தொடர்புடைய கேள்விகள்</div>
              <div class="pb-cat-grid">${catChips}</div>
              <textarea id="pb_cust_catq" rows="6" class="pb-textarea">${esc(curCat.text)}</textarea>
-             <div class="pb-actions">
-               <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('pb_cust_catq')">📲 WhatsApp அனுப்பு</button>
+             <div class="pb-actions" style="grid-template-columns:1.25fr 0.9fr 0.85fr;">
+               <button type="button" class="btn-sm btn-emerald" onclick="mjPlaybook.sendWa('pb_cust_catq')">📲 WhatsApp</button>
                <button type="button" class="btn-sm btn-gold" onclick="mjPlaybook.copyTxt('pb_cust_catq')">📋 நகலெடு</button>
+               <button type="button" class="btn-sm" style="background:#7A1026;color:#FDE68A;border:none;" onclick="mjPlaybook.exportCardPdf('pb_cust_catq', 'தொடர்புடைய கேள்விகள்')">📄 PDF</button>
              </div>
            </div>`
         + renderScriptCard('pb_cust_pay', CUSTOMER_SCRIPTS.payment.title, CUSTOMER_SCRIPTS.payment.text, 'cust');
@@ -221,7 +316,9 @@ Facebook, Instagram, YouTube விளம்பரங்கள், தினச�
     setSub: (s) => { activeSubTab = s; renderPlaybook(); },
     setCat: (c) => { activeCat = c; renderPlaybook(); },
     copyTxt,
-    sendWa
+    sendWa,
+    exportCardPdf,
+    exportFullPdf
   };
 
   window.addEventListener('load', () => setTimeout(renderPlaybook, 400));
